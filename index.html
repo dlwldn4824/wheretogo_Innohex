@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>별일없재?</title>
+<title>별일없제?</title>
 <meta name="description" content="아부지 응원팀 소식 한 줄로 묻는 안부. 아부지가 소식을 열면 자녀에게 '오늘 안부 도착'이 갑니다.">
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -124,9 +124,10 @@ a{color:inherit}
 .meta{font-size:13px;color:var(--sub);margin-top:10px}
 .article{display:flex;justify-content:space-between;align-items:center;height:48px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:20px;font-size:14px;font-weight:600;text-decoration:none}
 .moods{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.moods button{aspect-ratio:1;border-radius:var(--r-box);border:1px solid var(--line);font-size:24px;display:grid;place-items:center;transition:transform 140ms var(--ease),border-color 200ms,background 200ms}
+.moods button{aspect-ratio:auto;padding:12px 0 8px;border-radius:var(--r-box);border:1px solid var(--line);font-size:0;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform 140ms var(--ease),border-color 200ms,background 200ms}
 .moods button:active{transform:scale(.94)}
-.moods button[aria-pressed="true"]{border-color:var(--ink);background:var(--neutral)}
+.moods .ic{width:28px;height:28px;display:block}.moods small{font-size:12px;font-weight:600}
+.moods button[aria-pressed="true"]{color:var(--red);border-color:var(--red);background:var(--pink)}
 .center{align-items:center;justify-content:center;text-align:center}
 
 /* 가족 · 대시보드 */
@@ -198,7 +199,7 @@ html[data-nav="kid-fwd"]::view-transition-new(kid){animation-name:inR}
 </head>
 <body>
 <header class="demo">
-  <div class="brand"><img src="logo.png" alt="">별일없재?</div>
+  <div class="brand"><img src="logo.png" alt="">별일없제?</div>
   <span class="note">시연용 · 두 폰이 같은 상태를 공유해요</span>
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="false" data-tab="dad">아버지</button>
@@ -217,6 +218,34 @@ html[data-nav="kid-fwd"]::view-transition-new(kid){animation-name:inR}
 </main>
 
 <script>
+// 선 아이콘 (24x24, 1.75 선, currentColor). 이모지 대신 쓴다
+const svg = (body, extra = '') => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${body}</svg>`;
+
+const ICON = {
+  ball: svg('<circle cx="12" cy="12" r="9"/><path d="M6.2 5.2c1.8 1.9 2.8 4.3 2.8 6.8s-1 4.9-2.8 6.8"/><path d="M17.8 5.2c-1.8 1.9-2.8 4.3-2.8 6.8s1 4.9 2.8 6.8"/><path d="M8 8.2l-1.6.6M8.8 11l-1.7.2M8.6 13.9l-1.6-.3M16 8.2l1.6.6M15.2 11l1.7.2M15.4 13.9l1.6-.3"/>'),
+  clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  late: svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M5 3.5L2.5 6M19 3.5L21.5 6"/>'),
+  wait: svg('<path d="M7 3h10M7 21h10"/><path d="M8 3c0 4 8 5 8 9s-8 5-8 9M16 3c0 4-8 5-8 9s8 5 8 9"/>'),
+  quiet: svg('<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="M3 3l18 18"/>'),
+  phone: svg('<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
+  bell: svg('<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
+  chat: svg('<path d="M4 5h16v11H9l-5 4z"/>'),
+  news: svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12.5h8M8 16h5"/>'),
+};
+
+// 기분: 저장 값은 이모지 그대로, 화면에서는 선 얼굴로
+const face = mouth => svg(`<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01" stroke-width="2.6"/>${mouth}`);
+const MOOD_ICON = {
+  '😡': svg('<circle cx="12" cy="12" r="9"/><path d="M7.5 8.5l3 1.2M16.5 8.5l-3 1.2"/><path d="M9 11.2h.01M15 11.2h.01" stroke-width="2.6"/><path d="M8.5 16.5c2-1.6 5-1.6 7 0"/>'),
+  '😞': face('<path d="M8.5 16.5c2-1.8 5-1.8 7 0"/>'),
+  '😐': face('<path d="M8.5 15.5h7"/>'),
+  '🙂': face('<path d="M8.5 14.5c2 2 5 2 7 0"/>'),
+  '😍': svg('<circle cx="12" cy="12" r="9"/><path d="M9 11.5l-1.7-1.6a1 1 0 0 1 1.7-1 1 1 0 0 1 1.7 1zM15 11.5l-1.7-1.6a1 1 0 0 1 1.7-1 1 1 0 0 1 1.7 1z" fill="currentColor" stroke-width="1"/><path d="M8 14.2h8c-.6 2.4-2.2 3.6-4 3.6s-3.4-1.2-4-3.6z"/>'),
+};
+const MOOD_LABEL = { '😡': '화남', '😞': '속상', '😐': '그냥', '🙂': '좋음', '😍': '최고' };
+const moodIcon = m => MOOD_ICON[m] || '';
+
+
 /* 관심사: 키워드로 뉴스 검색 첫 결과를 위젯에 띄움 */
 const PRESETS=[['롯데 자이언츠','롯데'],['NC 다이노스','NC'],['삼성 라이온즈','삼성'],['KIA 타이거즈','KIA'],['한화 이글스','한화'],['LG 트윈스','LG'],['두산 베어스','두산'],['SSG 랜더스','SSG'],['KT 위즈','KT'],['키움 히어로즈','키움']].map(([q,short])=>({label:q,q,short}));
 const SAMPLE={'롯데 자이언츠':['FA 내야수 영입, 오늘 협상 마무리 예정','외국인 투수 재계약 발표 임박'],'NC 다이노스':['창원NC파크 겨울 정비 시작','주전 포수 연봉 계약 완료']};
@@ -265,13 +294,13 @@ function renderDad(){
     const mine=S.msgs.filter(m=>m.from==='kid').slice(-2);
     h=`<div class="view chat"><div class="head">${esc(k)}</div><div class="from">${esc(k)}</div>
       <div class="bubble">${esc(S.dad)} 이거 한번 눌러 보이소. 아침마다 ${esc(S.interest.short)} 소식 온다</div>
-      <button class="card" id="openLink"><div class="t"><img src="logo.png" alt=""><div><b>${esc(S.dad)}, 별일없재?</b><span class="small">아침마다 야구 소식 한 줄</span></div></div><div class="b">눌러서 받기</div></button></div>`;
+      <button class="card" id="openLink"><div class="t"><img src="logo.png" alt=""><div><b>${esc(S.dad)}, 별일없제?</b><span class="small">아침마다 야구 소식 한 줄</span></div></div><div class="b">눌러서 받기</div></button></div>`;
   }else if(v==='consent'||v==='perm'){
     h=`<div class="view"><h1 class="title">${esc(k)}가<br>${esc(S.interest.short)} 소식 같이 보자 카네예</h1>
       <p class="desc">받기 전에 이것만 보이소.</p>
       <div class="list check-list sec"><div>아침마다 ${esc(S.interest.short)} 소식 한 줄 보내 드립니더</div><div>열어 보시면 ${esc(k)}한테 "오늘 안부 도착" 한마디만 갑니더</div><div>어디 계신지는 안 보냅니더</div></div>
       <div class="fill"></div><button class="btn red" id="accept">받을게</button><button class="textbtn" id="later">다음에 할게</button></div>
-      ${v==='perm'?`<div class="sheet" id="sheet"><div class="dialog"><div class="in"><b>'별일없재?'에서 알림을<br>보내려고 합니다</b><span class="small">아침에 한 번, 야구 소식만 보내요.</span></div><div class="row"><button id="deny">허용 안 함</button><button id="allow">허용</button></div></div></div>`:''}`;
+      ${v==='perm'?`<div class="sheet" id="sheet"><div class="dialog"><div class="in"><b>'별일없제?'에서 알림을<br>보내려고 합니다</b><span class="small">아침에 한 번, 야구 소식만 보내요.</span></div><div class="row"><button id="deny">허용 안 함</button><button id="allow">허용</button></div></div></div>`:''}`;
   }else if(v==='home'){
     const seen=!!S.opened[S.day];
     h=`<div class="view home"><div class="clock"><div class="t">7:42</div><div class="d">${fmt(S.day)}</div></div>
@@ -286,7 +315,7 @@ function renderDad(){
       <h1 class="title" style="margin-top:6px">${esc(n?n.title:'')}</h1>
       <div class="meta">${esc(n?.press||'')}${n?.date?' · '+ago(n.date):''}${NEWS.source==='sample'?' · 예시 문구':''}</div>
       ${n&&n.link?`<a class="article" href="${esc(n.link)}" target="_blank" rel="noopener">기사 보기<span>›</span></a>`:''}
-      <div class="sec"><p class="sec-t">이 소식, 기분이 어떻노?</p><div class="moods">${['😡','😞','😐','🙂','😍'].map(e=>`<button data-mood="${e}" aria-pressed="${m===e}" aria-label="${e}">${e}</button>`).join('')}</div>
+      <div class="sec"><p class="sec-t">이 소식, 기분이 어떻노?</p><div class="moods">${['😡','😞','😐','🙂','😍'].map(e=>`<button data-mood="${e}" aria-pressed="${m===e}" aria-label="${MOOD_LABEL[e]}">${moodIcon(e)}<small>${MOOD_LABEL[e]}</small></button>`).join('')}</div>
       <p class="small" style="margin-top:12px">안 골라도 됩니더. 소식 보신 걸로 "오늘 안부 도착"은 벌써 갔심더.</p></div>
       <div class="fill"></div><button class="btn" id="sendMood" ${m?'':'disabled'}>${esc(k)}한테 보내기</button></div>`;
   }else if(v==='sent'){
@@ -315,7 +344,7 @@ function bindDad(){
   $('#dad').querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{S.mood[S.day]=b.dataset.mood;save();$('#dad').querySelectorAll('[data-mood]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#sendMood').disabled=false;renderKid();});
   on('sendMood',()=>goDad('sent','dad-fwd'));
 }
-function connect(){nav('dad-fwd',()=>{S.stage='connected';S.connectDay=S.day;S.dadView='home';save();pushMsg={t:'별일없재?',m:`${S.dad}, ${S.interest.short} 소식 왔심더`};renderDad();renderKid();});loadNews();}
+function connect(){nav('dad-fwd',()=>{S.stage='connected';S.connectDay=S.day;S.dadView='home';save();pushMsg={t:'별일없제?',m:`${S.dad}, ${S.interest.short} 소식 왔심더`};renderDad();renderKid();});loadNews();}
 
 /* ───────── 가족 폰 ───────── */
 let kidToast=null;
@@ -336,7 +365,7 @@ function renderKid(){
   }else{
     const seen=!!S.opened[S.day],q=quietDays(),m=S.mood[S.day],num=(S.phone||'').replace(/\D/g,'');
     let st;
-    if(seen) st=`<div class="status ok"><div class="k">${fmt(S.day)}</div><div class="v">오늘 안부 도착<svg class="tick" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="s">${esc(S.interest.short)} 소식 보심${m?' · 기분 '+m:''}</div></div>`;
+    if(seen) st=`<div class="status ok"><div class="k">${fmt(S.day)}</div><div class="v">오늘 안부 도착<svg class="tick" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="s">${esc(S.interest.short)} 소식 보심${m?' · 기분 '+MOOD_LABEL[m]:''}</div></div>`;
     else if(q>=S.quiet) st=`<div class="status alert"><div class="k">${fmt(S.day)}</div><div class="v">${['','하루','이틀','사흘'][q]||q+'일'}째 조용하시네요</div><div class="s">평소엔 매일 보셨어요. 전화 한번 드려 보세요.</div>
       ${num.length>=9?`<a class="btn red" style="margin-top:16px" href="tel:${num}">${esc(S.dad)}께 전화하기</a>`:`<div class="callbox"><input class="input" id="phoneIn" type="tel" inputmode="tel" placeholder="아부지 번호"><button class="btn" id="savePhone">저장</button></div>`}</div>`;
     else st=`<div class="status wait"><div class="k">${fmt(S.day)}</div><div class="v" style="font-size:20px">오늘은 아직 안 보셨어요</div><div class="s">보시면 바로 알려 드려요.</div></div>`;
@@ -364,7 +393,7 @@ function bindKid(){
 }
 
 /* ───────── 시연 컨트롤 ───────── */
-$('#nextDay').onclick=()=>{nav('',()=>{S.day++;if(S.stage==='connected'){S.dadView='home';pushMsg={t:'별일없재?',m:`${S.dad}, ${S.interest.short} 소식 왔심더`};}save();renderDad();renderKid();});};
+$('#nextDay').onclick=()=>{nav('',()=>{S.day++;if(S.stage==='connected'){S.dadView='home';pushMsg={t:'별일없제?',m:`${S.dad}, ${S.interest.short} 소식 왔심더`};}save();renderDad();renderKid();});};
 $('#skipQuiet').onclick=()=>{if(S.stage!=='connected'){kidToast='먼저 아부지와 연결해 주세요';renderKid();return;}nav('',()=>{S.day+=S.quiet;S.dadView='home';save();renderDad();renderKid();});showTab('kid');};
 $('#reset').onclick=()=>{nav('',()=>{S=fresh();pushMsg=null;save();renderDad();renderKid();});showTab('kid');};
 function showTab(t){if(!matchMedia('(max-width:900px)').matches)return;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('.device').forEach(d=>d.classList.toggle('active',d.dataset.dev===t));}

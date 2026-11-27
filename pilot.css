@@ -114,3 +114,54 @@ html[data-nav="fwd"]::view-transition-new(app){animation-name:inR}
 html[data-nav="back"]::view-transition-old(app){animation-name:outR}
 html[data-nav="back"]::view-transition-new(app){animation-name:inL}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:1ms!important;transition-duration:1ms!important}}
+
+/* ── 대시보드 (카드형) ── */
+.hello{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0 28px}
+.hello p{font-size:22px;line-height:1.45;letter-spacing:-.025em;margin:0}
+.hello p b{font-weight:700}
+.hello img{width:72px;height:72px;flex:none;animation:rise 600ms var(--ease) both}
+.rowh{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}
+.rowh h2{margin:0}
+.tcards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gx);margin:0 calc(-1 * var(--gx));padding:4px var(--gx) 20px;scrollbar-width:none}
+.tcards::-webkit-scrollbar{display:none}
+.tcard{flex:none;width:176px;min-height:228px;scroll-snap-align:start;display:flex;flex-direction:column;padding:16px;border-radius:var(--r-card);background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px rgba(23,24,28,.06);position:relative;animation:rise 500ms var(--ease) both}
+.tcard:nth-child(2){animation-delay:60ms}.tcard:nth-child(3){animation-delay:120ms}
+.tcard .emo{font-size:30px;line-height:1}
+.tcard h3{font-size:17px;font-weight:700;margin:12px 0 8px;letter-spacing:-.02em}
+.tpill{align-self:flex-start;height:24px;padding:0 10px;border-radius:99px;border:1px solid var(--ink);font-size:11px;font-weight:600;display:inline-flex;align-items:center}
+.tpill.on{background:var(--ink);color:#fff}
+.tpill.warn{background:var(--red);border-color:var(--red);color:#fff}
+.tcard .meta{font-size:12px;color:var(--body);line-height:1.6;margin:0 0 10px}
+.tbar{height:5px;border-radius:99px;background:var(--neutral);overflow:hidden;margin-right:44px}
+.tbar i{display:block;height:100%;border-radius:99px;background:var(--ink);transition:width 700ms var(--ease)}
+.tbar.red i{background:var(--red)}.tbar.gray i{background:var(--sub)}
+.tpct{position:absolute;right:16px;bottom:11px;font-size:13px;font-weight:700}
+.bigbar{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:99px;background:var(--pink);margin-bottom:20px}
+.bigbar .tbar{flex:1;height:8px;margin:0;background:#fff}
+.bigbar b{font-size:20px;font-weight:700;min-width:52px;text-align:right}
+.tracker{display:grid;grid-template-columns:44px repeat(7,1fr);gap:12px 0;align-items:center;justify-items:center}
+.tracker .dh{display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:600;line-height:1.3}
+.tracker .dh small{font-size:12px;color:var(--sub);font-weight:500}
+.tracker .dh.now{color:var(--red)}.tracker .dh.now small{color:var(--red)}
+.tracker .rl{justify-self:start;font-size:13px;font-weight:600;color:var(--body)}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--line);display:block}
+.dot.on{background:var(--red)}
+.dm{font-size:18px;line-height:18px}
+.linkbtn{color:var(--ink);text-decoration:underline;font-size:13px}
+.cta{position:sticky;bottom:0;margin:8px calc(-1 * var(--gx)) 0;padding:16px var(--gx) calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(255,255,255,0),#fff 28%)}
+.hero{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:var(--r-card);background:var(--ink);color:#fff;text-decoration:none;position:relative;animation:rise 500ms var(--ease) both;margin-bottom:8px}
+.hero .h{font-size:20px;font-weight:700;line-height:1.45;letter-spacing:-.02em;margin:0}
+.hero .m{font-size:12px;color:#B9BBC1}
+.hero .go{position:absolute;right:20px;bottom:18px;height:32px;padding:0 14px;border-radius:99px;background:var(--red);font-size:13px;font-weight:700;display:inline-flex;align-items:center}
+.news li:first-child .h{font-size:16px;font-weight:600}
+/* 선 아이콘 */
+.ic{width:24px;height:24px;display:block}
+.tcard .emo{width:44px;height:44px;border-radius:14px;background:var(--neutral);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:0}
+.tcard .emo.on{background:var(--pink);color:var(--red)}
+.tcard .emo.warn{background:var(--red);color:#fff}
+.dm{color:var(--red)}.dm .ic{width:22px;height:22px}
+.mood{gap:8px}
+.mood button{width:auto;flex:1;height:auto;padding:12px 0 8px;border-radius:var(--r-box);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--sub);font-size:0;background:var(--box)}
+.mood button .ic{width:30px;height:30px}
+.mood button small{font-size:12px;font-weight:600}
+.mood button[aria-pressed="true"]{background:var(--pink);color:var(--red);transform:none}

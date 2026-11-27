@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>별일없재? 가족</title>
+<title>별일없제? 가족</title>
 <meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="/manifest-kid.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="별일없재">
+<meta name="apple-mobile-web-app-title" content="별일없제">
 <link rel="icon" href="/icon-192.png">
 <link rel="stylesheet" href="/pilot.css">
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><img src="/logo.png" alt=""><span>별일없재?</span><span class="who" id="who"></span></header>
+  <header class="top"><img src="/logo.png" alt=""><span>별일없제?</span><span class="who" id="who"></span></header>
   <main id="app" aria-live="polite"><div class="skel" style="margin-top:40px;width:60%"></div><div class="skel"></div></main>
 </div>
 <script type="module">
 import { api, keys, enablePush, pushOn, pushSupported, isIOS, standalone, registerSW, hm, clock, ago, dayWord, esc, toast, swap } from '/pilot.js';
+import { ICON, moodIcon, MOOD_LABEL } from '/icons.js';
 
 const STORE = 'byeolil-kid';
 const app = document.getElementById('app');
@@ -88,7 +89,7 @@ async function share() {
   const $ = s => app.querySelector(s);
   if (link) {
     const text = `${st.dad}, 아침마다 ${short(st.team)} 소식 한 줄 보내 드릴게요. 한번 눌러 보이소`;
-    $('#sh').onclick = async () => { if (navigator.share) { try { await navigator.share({ title: '별일없재?', text, url: link }); } catch {} } else copy(link); };
+    $('#sh').onclick = async () => { if (navigator.share) { try { await navigator.share({ title: '별일없제?', text, url: link }); } catch {} } else copy(link); };
     $('#cp').onclick = () => copy(link);
   }
   bindPush();
@@ -115,41 +116,63 @@ function headline() {
   return { big: '아직 오늘<br>소식 전이에요', lead: st.pattern ? `보통 ${hm(st.pattern.median)}쯤 보세요.` : '며칠 쓰시면 평소 보시는 시간을 알아서 익혀요.' };
 }
 function dashboard() {
-  const h = headline(), tel = localStorage.getItem(STORE + ':tel') || '';
+  const tel = localStorage.getItem(STORE + ':tel') || '';
   const wk = ['일', '월', '화', '수', '목', '금', '토'];
-  const opened = st.days.filter(x => x.opened).length;
-  const msgs = st.msgs.slice(0, 8);
-  const callBtn = tel ? `<a class="btn ${st.status === 'quiet' ? 'red' : 'ghost'}" href="tel:${esc(tel)}">${esc(st.dad)}께 전화하기</a>`
-    : `<button class="btn ${st.status === 'quiet' ? 'red' : 'ghost'}" id="settel">전화번호 저장하고 전화하기</button>`;
+  const t = short(st.team), d = esc(st.dad);
+  const opened = st.days.filter(x => x.opened).length, pct = Math.round(opened / 7 * 100);
+  const msgs = st.msgs.slice(0, 6);
+  const alert = st.status === 'quiet' || st.status === 'late';
+  const greet = { ok: `${d} 오늘 안부 왔어요`, wait: `${d} 소식을 기다리는 중이에요`, late: `${d} 평소보다 늦으세요`, quiet: `${d}께 전화 한번 드려 볼까요?` }[st.status] || '';
+  const S = {
+    ok:    { e: ICON.ball, title: '오늘 안부 도착', pill: '도착', cls: 'on', l1: `${t} 소식 열람`, l2: `${clock(st.openedToday || new Date().toISOString())}` },
+    wait:  { e: ICON.wait, title: '아직 소식 전', pill: '기다리는 중', cls: '', l1: `${t} 소식 대기`, l2: st.pattern ? `보통 ${hm(st.pattern.median)}쯤` : '평소 시간 익히는 중' },
+    late:  { e: ICON.late, title: '평소보다 늦으심', pill: '확인 필요', cls: 'warn', l1: `보통 ${st.pattern ? hm(st.pattern.median) : ''}쯤`, l2: '아직 안 보셨어요' },
+    quiet: { e: ICON.quiet, title: `${dayWord(st.quietDays)}째 조용`, pill: '전화 필요', cls: 'warn', l1: `${dayWord(st.quietDays)} 동안`, l2: '소식을 안 여셨어요' },
+  }[st.status] || { e: ICON.wait, title: '연결됨', pill: '대기', cls: '', l1: '', l2: '' };
+  const patN = st.pattern ? st.pattern.n : st.days.filter(x => x.opened).length;
+  const card = (c, bar, barCls) => `<article class="tcard">
+      <span class="emo ${c.cls}">${c.e}</span>
+      <h3>${c.title}</h3>
+      <span class="tpill ${c.cls}">${c.pill}</span>
+      <div class="grow"></div>
+      <p class="meta">${c.l1}<br>${c.l2}</p>
+      <div class="tbar ${barCls || ''}"><i style="width:${bar}%"></i></div><b class="tpct">${bar}%</b>
+    </article>`;
+  const callBtn = tel ? `<a class="btn ${alert ? 'red' : ''}" href="tel:${esc(tel)}">${d}께 전화하기</a>`
+    : `<button class="btn ${alert ? 'red' : ''}" id="settel">${d} 번호 저장하고 전화하기</button>`;
   return `
-    <section class="status">
-      <span class="pill ${st.status === 'ok' ? 'pink' : ''}">${esc(st.dad)} · ${short(st.team)}</span>
-      <p class="big">${h.big}</p>
-      <p class="lead">${h.lead}</p>
-      ${st.moodToday ? `<p class="mood-now" aria-label="오늘 기분">${st.moodToday}<span class="muted" style="margin-left:8px;vertical-align:middle">오늘 기분</span></p>` : ''}
-      ${st.status === 'quiet' || st.status === 'late' ? `<div class="stack">${callBtn}</div>` : ''}
+    <section class="hello">
+      <p><b>${esc(st.kid)}님,</b><br>${greet}</p>
+      <img src="/logo.png" alt="">
     </section>
+
+    <div class="rowh"><h2>오늘의 안부</h2><span class="muted">${d} · ${t}</span></div>
+    <div class="tcards">
+      ${card(S, pct, st.status === 'ok' ? 'red' : '')}
+      ${card({ e: ICON.clock, title: '평소 보시는 시간', pill: st.pattern ? `${st.pattern.n}일 기록` : '익히는 중', cls: st.pattern ? 'on' : '', l1: st.pattern ? `보통 ${hm(st.pattern.median)}` : `기록 ${patN}일`, l2: st.pattern ? `${hm(st.pattern.lateAfter)} 넘으면 알림` : '3일부터 계산해요' }, Math.round(Math.min(patN, 14) / 14 * 100), 'dark')}
+      ${card({ e: st.moodToday ? moodIcon(st.moodToday) : moodIcon('🙂'), title: '오늘 기분', pill: st.moodToday ? MOOD_LABEL[st.moodToday] : '아직', cls: st.moodToday ? 'on' : '', l1: st.moodToday ? '야구 소식 보고' : '소식 보신 뒤', l2: st.moodToday ? '남기셨어요' : '고르실 수 있어요' }, Math.round(st.days.filter(x => x.mood).length / 7 * 100), 'gray')}
+    </div>
+
     <section class="sec">
-      <h2>최근 7일 <span class="muted" style="font-weight:500;margin-left:4px">${opened}일 보셨어요 · ${Math.round(opened / 7 * 100)}%</span></h2>
-      <div class="week">${st.days.map(x => `<i class="${x.opened ? 'on' : ''} ${x.date === st.today ? 'today' : ''}" title="${x.date}"></i>`).join('')}</div>
-      <div class="weekl">${st.days.map(x => `<span>${x.date === st.today ? '오늘' : wk[new Date(x.date + 'T00:00:00+09:00').getDay()]}</span>`).join('')}</div>
+      <div class="rowh" style="margin:0 0 12px"><h2 style="margin:0">이번 주 안부</h2><span class="muted">최근 7일</span></div>
+      <div class="bigbar"><div class="tbar red"><i style="width:${pct}%"></i></div><b>${pct}%</b></div>
+      <div class="tracker">
+        <span></span>${st.days.map(x => `<span class="dh ${x.date === st.today ? 'now' : ''}">${wk[new Date(x.date + 'T00:00:00+09:00').getDay()]}<small>${x.date.slice(8)}</small></span>`).join('')}
+        <span class="rl">소식</span>${st.days.map(x => `<i class="dot ${x.opened ? 'on' : ''}" title="${x.date}"></i>`).join('')}
+        <span class="rl">기분</span>${st.days.map(x => x.mood ? `<span class="dm" title="${MOOD_LABEL[x.mood] || ''}">${moodIcon(x.mood)}</span>` : `<i class="dot"></i>`).join('')}
+      </div>
     </section>
-    <section class="sec">
-      <h2>평소 보시는 시간</h2>
-      <p class="lead">${st.pattern ? `${hm(st.pattern.median)}쯤, 앞뒤로 ${st.pattern.spread}분 정도 (최근 ${st.pattern.n}일 기록)` : '아직 기록이 3일이 안 돼요.'}</p>
-      <p class="muted" style="margin-top:6px">${st.pattern ? `오늘 ${hm(st.pattern.lateAfter)}이 지나도 안 보시면 '늦으시네요'로 바뀌어요.` : '사흘 넘게 쓰면 평소 시간과 흩어진 정도를 계산해서, 크게 늦으시는 날을 먼저 알려 드려요.'}</p>
-    </section>
+
     <section class="sec">
       <h2>한마디 보내기</h2>
       <div class="chips" id="rep">${REPLIES.map(r => `<button class="chip" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>
-      ${msgs.length ? `<ul class="msgs">${msgs.slice().reverse().map(m => `<li class="${m.from === 'kid' ? 'me' : ''}"><span class="b">${esc(m.text)}</span><span class="t">${m.from === 'kid' ? '나' : esc(st.dad)} · ${ago(m.at)}</span></li>`).join('')}</ul>` : ''}
+      ${msgs.length ? `<ul class="msgs">${msgs.slice().reverse().map(m => `<li class="${m.from === 'kid' ? 'me' : ''}"><span class="b">${esc(m.text)}</span><span class="t">${m.from === 'kid' ? '나' : d} · ${ago(m.at)}</span></li>`).join('')}</ul>` : ''}
     </section>
-    <section class="sec">
-      <h2>전화</h2>
-      ${tel ? `<p class="lead" style="margin-bottom:12px">${esc(tel)} <button class="btn text" style="display:inline;width:auto;height:auto" id="settel">바꾸기</button></p>${st.status === 'quiet' || st.status === 'late' ? '' : callBtn}` : `<p class="lead" style="margin-bottom:12px">번호는 이 기기에만 저장돼요.</p>${callBtn}`}
+
+    <section class="sec"><h2>알림</h2>${pushBlock()}
+      ${tel ? `<p class="muted" style="margin-top:16px">${d} 번호 ${esc(tel)} · <button class="linkbtn" id="settel">바꾸기</button></p>` : ''}
     </section>
-    <section class="sec"><h2>알림</h2>${pushBlock()}</section>
-    <p class="muted" style="padding-top:8px">20초마다 새로 확인해요</p>`;
+    <div class="cta">${callBtn}</div>`;
 }
 
 async function render() {

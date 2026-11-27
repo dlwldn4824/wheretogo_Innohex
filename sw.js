@@ -1,10 +1,10 @@
-// 별일없재? 서비스 워커: 푸시 알림 받기와 눌렀을 때 열기
+// 별일없제? 서비스 워커: 푸시 알림 받기와 눌렀을 때 열기
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch { d = { title: '별일없재?', body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || '별일없재?', {
+  try { d = e.data ? e.data.json() : {}; } catch { d = { title: '별일없제?', body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || '별일없제?', {
     body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', data: { url: d.url || '/' }, tag: d.tag,
   }));
 });
