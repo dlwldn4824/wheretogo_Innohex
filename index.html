@@ -165,6 +165,54 @@ a{color:inherit}
 .skeleton{background:linear-gradient(90deg,var(--neutral),#fafafa,var(--neutral));background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:6px;height:18px;margin:10px 0}
 @keyframes sk{to{background-position:-200% 0}}
 
+
+/* ── 카드형 대시보드 (파일럿과 같은 모양) ── */
+:root{--lift:0 1px 2px rgba(23,24,28,.06),0 6px 16px rgba(23,24,28,.08)}
+.kidv{padding-bottom:0}
+.k-hello{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 22px}
+.k-hello p{font-size:19px;line-height:1.45;letter-spacing:-.025em;margin:0}
+.k-hello b{font-weight:700}
+.k-hello img{width:58px;height:58px;flex:none}
+.k-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.k-cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gx);margin:0 calc(-1*var(--gx));padding:4px var(--gx) 16px;scrollbar-width:none;flex:none}
+.k-cards::-webkit-scrollbar{display:none}
+.k-card{flex:none;width:150px;min-height:196px;scroll-snap-align:start;display:flex;flex-direction:column;padding:14px;border-radius:var(--r-card);background:#fff;border:1px solid #F1F2F4;box-shadow:var(--lift);position:relative}
+.k-card h3{font-size:15px;font-weight:700;margin:10px 0 6px;letter-spacing:-.02em}
+.k-emo{width:38px;height:38px;border-radius:12px;background:#fff;border:1px solid #F1F2F4;box-shadow:var(--lift);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.k-emo .ic{width:20px;height:20px}
+.k-emo.on{color:var(--red)}
+.k-emo.warn{background:var(--red);border-color:var(--red);color:#fff}
+.k-pill{align-self:flex-start;height:22px;padding:0 9px;border-radius:99px;border:1px solid var(--ink);font-size:10.5px;font-weight:600;display:inline-flex;align-items:center}
+.k-pill.on{background:var(--ink);color:#fff}
+.k-pill.warn{background:var(--red);border-color:var(--red);color:#fff}
+.k-pill.inv{background:#fff;color:var(--ink);border-color:#fff}
+.k-meta{font-size:11px;color:var(--body);line-height:1.6;margin:0 0 8px}
+.k-bar{height:4px;border-radius:99px;background:var(--neutral);overflow:hidden;margin-right:36px}
+.k-bar i{display:block;height:100%;border-radius:99px;background:var(--ink);transition:width 700ms var(--ease)}
+.k-bar.red i{background:var(--red)}.k-bar.gray i{background:var(--sub)}
+.k-pct{position:absolute;right:14px;bottom:9px;font-size:12px;font-weight:700}
+.k-big{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:99px;background:#fff;border:1px solid #F1F2F4;box-shadow:var(--lift);margin-bottom:16px}
+.k-big .k-bar{flex:1;height:7px;margin:0}
+.k-big b{font-size:17px;font-weight:700;min-width:44px;text-align:right}
+.k-track{display:grid;grid-template-columns:34px repeat(7,1fr);gap:10px 0;align-items:center;justify-items:center}
+.k-track .dh{font-size:12px;font-weight:600}
+.k-track .dh.now{color:var(--red)}
+.k-track .rl{justify-self:start;font-size:12px;font-weight:600;color:var(--body)}
+.k-dot{width:15px;height:15px;border-radius:50%;background:var(--line);display:block}
+.k-dot.on{background:var(--red)}
+.k-track .dm{color:var(--red)}.k-track .dm .ic{width:18px;height:18px}
+.k-chips{display:flex;flex-wrap:wrap;gap:6px}
+.k-chips button{height:34px;padding:0 13px;border-radius:99px;background:var(--neutral);font-size:13px;font-weight:600;transition:transform 140ms var(--ease)}
+.k-chips button:active{transform:scale(.97)}
+.k-cta{position:sticky;bottom:0;margin:12px calc(-1*var(--gx)) 0;padding:12px var(--gx) 22px;background:linear-gradient(rgba(255,255,255,0),#fff 30%)}
+.k-cta .btn{width:100%}
+.k-cta .callbox{margin:0}.k-cta .callbox .btn{width:auto;padding:0 20px;background:var(--red)}.k-cta .callbox .input{background:#fff}
+.d-hero{display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:var(--r-card);background:var(--ink);color:#fff;text-decoration:none;position:relative;min-height:150px}
+.d-hero .h{font-size:17px;font-weight:700;line-height:1.45;letter-spacing:-.02em;margin:0;padding-bottom:30px}
+.d-hero .m{font-size:11px;color:#B9BBC1;position:absolute;left:18px;bottom:16px}
+.d-hero .go{position:absolute;right:16px;bottom:12px;height:28px;padding:0 12px;border-radius:99px;background:var(--red);font-size:12px;font-weight:700;display:inline-flex;align-items:center}
+.widget{box-shadow:var(--lift)}
+
 /* ── 화면 전환: 누른 폰만 옆으로, 다른 폰은 살짝 겹쳐 바뀜 ── */
 ::view-transition-old(dad),::view-transition-new(dad),::view-transition-old(kid),::view-transition-new(kid){animation-duration:380ms;animation-timing-function:var(--ease)}
 html[data-nav="dad-fwd"]::view-transition-old(dad){animation-name:outL}
@@ -310,12 +358,10 @@ function renderDad(){
       <div class="apps">${'<i></i>'.repeat(8)}</div></div>`;
   }else if(v==='news'){
     const m=S.mood[S.day];
-    h=`<div class="view"><button class="back" id="toHome">‹ 홈</button>
-      <span class="small">오늘의 ${esc(S.interest.short)}</span>
-      <h1 class="title" style="margin-top:6px">${esc(n?n.title:'')}</h1>
-      <div class="meta">${esc(n?.press||'')}${n?.date?' · '+ago(n.date):''}${NEWS.source==='sample'?' · 예시 문구':''}</div>
-      ${n&&n.link?`<a class="article" href="${esc(n.link)}" target="_blank" rel="noopener">기사 보기<span>›</span></a>`:''}
-      <div class="sec"><p class="sec-t">이 소식, 기분이 어떻노?</p><div class="moods">${['😡','😞','😐','🙂','😍'].map(e=>`<button data-mood="${e}" aria-pressed="${m===e}" aria-label="${MOOD_LABEL[e]}">${moodIcon(e)}<small>${MOOD_LABEL[e]}</small></button>`).join('')}</div>
+    h=`<div class="view dadv"><button class="back" id="toHome">‹ 홈</button>
+      <section class="k-hello" style="padding-top:0"><p><b>${esc(S.dad)},</b><br>오늘 ${esc(S.interest.short)} 소식 왔심더</p><img src="logo.png" alt=""></section>
+      <a class="d-hero" ${n&&n.link?`href="${esc(n.link)}" target="_blank" rel="noopener"`:''}><span class="k-pill on inv">첫 소식</span><p class="h">${esc(n?n.title:'')}</p><span class="m">${esc(n?.press||'')}${NEWS.source==='sample'?' · 예시 문구':''}</span>${n&&n.link?'<span class="go">보러 가기</span>':''}</a>
+      <div class="sec" style="margin-top:24px"><p class="sec-t">오늘 기분은 어떻심니꺼?</p><div class="moods">${['😡','😞','😐','🙂','😍'].map(e=>`<button data-mood="${e}" aria-pressed="${m===e}" aria-label="${MOOD_LABEL[e]}">${moodIcon(e)}<small>${MOOD_LABEL[e]}</small></button>`).join('')}</div>
       <p class="small" style="margin-top:12px">안 골라도 됩니더. 소식 보신 걸로 "오늘 안부 도착"은 벌써 갔심더.</p></div>
       <div class="fill"></div><button class="btn" id="sendMood" ${m?'':'disabled'}>${esc(k)}한테 보내기</button></div>`;
   }else if(v==='sent'){
@@ -363,19 +409,28 @@ function renderKid(){
       <div style="display:flex;gap:10px;align-items:center;margin-top:12px" class="desc"><span class="dot"></span>"받을게"를 누르시면 연결돼요</div>
       <div class="rule"></div><p class="small">시연: 아버지 폰에서 링크를 눌러 보세요.</p></div>`;
   }else{
-    const seen=!!S.opened[S.day],q=quietDays(),m=S.mood[S.day],num=(S.phone||'').replace(/\D/g,'');
-    let st;
-    if(seen) st=`<div class="status ok"><div class="k">${fmt(S.day)}</div><div class="v">오늘 안부 도착<svg class="tick" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="s">${esc(S.interest.short)} 소식 보심${m?' · 기분 '+MOOD_LABEL[m]:''}</div></div>`;
-    else if(q>=S.quiet) st=`<div class="status alert"><div class="k">${fmt(S.day)}</div><div class="v">${['','하루','이틀','사흘'][q]||q+'일'}째 조용하시네요</div><div class="s">평소엔 매일 보셨어요. 전화 한번 드려 보세요.</div>
-      ${num.length>=9?`<a class="btn red" style="margin-top:16px" href="tel:${num}">${esc(S.dad)}께 전화하기</a>`:`<div class="callbox"><input class="input" id="phoneIn" type="tel" inputmode="tel" placeholder="아부지 번호"><button class="btn" id="savePhone">저장</button></div>`}</div>`;
-    else st=`<div class="status wait"><div class="k">${fmt(S.day)}</div><div class="v" style="font-size:20px">오늘은 아직 안 보셨어요</div><div class="s">보시면 바로 알려 드려요.</div></div>`;
-    const start=S.connectDay??0;let cnt=0,tot=0;const cells=[];
-    for(let i=0;i<7;i++){const d=S.day-6+i,has=d>=start,on=has&&!!S.opened[d];if(has){tot++;if(on)cnt++;}cells.push(`<span class="${on?'on':''} ${d===S.day?'today':''}">${'일월화수목금토'[dOf(d).getDay()]}</span>`);}
+    const seen=!!S.opened[S.day],q=quietDays(),m=S.mood[S.day],num=(S.phone||'').replace(/\D/g,''),t=esc(S.interest.short),d=esc(S.dad);
+    const quiet=!seen&&q>=S.quiet,qw=['','하루','이틀','사흘'][q]||q+'일';
+    const start=S.connectDay??0;let cnt=0,tot=0;const dd=[];
+    for(let i=0;i<7;i++){const x=S.day-6+i,has=x>=start,on=has&&!!S.opened[x];if(has){tot++;if(on)cnt++;}dd.push({x,on,mood:has?S.mood[x]:null});}
     const pct=tot?Math.round(cnt/tot*100):0;
-    h=`<div class="view"><h1 class="title">${esc(S.kid)}님,<br>오늘 ${esc(S.dad)}는요</h1>${st}
-      <div class="sec"><div class="wk"><p class="sec-t" style="margin:0">최근 7일</p><span class="small">보신 날 <span class="pct">${pct}%</span></span></div><div class="days">${cells.join('')}</div><div class="bar"><i style="width:${pct}%"></i></div></div>
-      <div class="sec"><p class="sec-t">답장 한마디</p><div class="list">${['밥은 뭇나?','마, 내도 기분 좋네','주말에 전화할게요'].map(t=>`<button class="reply" data-reply="${t}">${t}</button>`).join('')}</div></div>
-      <div class="foot"><span>${esc(S.interest.label||S.interest.q)} · ${['','하루','이틀','사흘'][S.quiet]} 조용하면 알림</span>${num.length>=9?`<a href="tel:${num}">전화하기</a>`:''}</div></div>`;
+    const C=seen?{e:ICON.ball,cls:'on',title:'오늘 안부 도착',pill:'도착',l1:`${t} 소식 열람`,l2:'오전 7:42'}
+      :quiet?{e:ICON.quiet,cls:'warn',title:`${qw}째 조용`,pill:'전화 필요',l1:`${qw} 동안`,l2:'소식을 안 여셨어요'}
+      :{e:ICON.wait,cls:'',title:'아직 소식 전',pill:'기다리는 중',l1:`${t} 소식 대기`,l2:'보통 오전 7:42쯤'};
+    const greet=seen?`${d} 오늘 안부 왔어요`:quiet?`${d}께 전화 한번 드려 볼까요?`:`${d} 소식을 기다리는 중이에요`;
+    const card=(c,bar,bc)=>`<article class="k-card"><span class="k-emo ${c.cls}">${c.e}</span><h3>${c.title}</h3><span class="k-pill ${c.cls}">${c.pill}</span><div class="fill" style="min-height:8px"></div><p class="k-meta">${c.l1}<br>${c.l2}</p><div class="k-bar ${bc||''}"><i style="width:${bar}%"></i></div><b class="k-pct">${bar}%</b></article>`;
+    const days=Object.keys(S.opened).length;
+    const call=num.length>=9?`<a class="btn ${quiet?'red':''}" href="tel:${num}">${d}께 전화하기</a>`:quiet?`<div class="callbox"><input class="input" id="phoneIn" type="tel" inputmode="tel" placeholder="${d} 번호"><button class="btn" id="savePhone">저장</button></div>`:`<button class="btn" id="askPhone">${d}께 전화하기</button>`;
+    h=`<div class="view kidv"><section class="k-hello"><p><b>${esc(S.kid)}님,</b><br>${greet}</p><img src="logo.png" alt=""></section>
+      <div class="k-row"><p class="sec-t" style="margin:0">오늘의 안부</p><span class="small">${d} · ${t}</span></div>
+      <div class="k-cards">${card(C,pct,seen?'red':'')}${card({e:ICON.clock,cls:days>=3?'on':'',title:'평소 보시는 시간',pill:days>=3?`${Math.min(days,14)}일 기록`:'익히는 중',l1:days>=3?'보통 오전 7:42':`기록 ${days}일`,l2:days>=3?'오전 9:42 넘으면 알림':'3일부터 계산해요'},Math.round(Math.min(days,14)/14*100),'dark')}${card({e:moodIcon(m||'🙂'),cls:m?'on':'',title:'오늘 기분',pill:m?MOOD_LABEL[m]:'아직',l1:m?'야구 소식 보고':'소식 보신 뒤',l2:m?'남기셨어요':'고르실 수 있어요'},Math.round(dd.filter(x=>x.mood).length/7*100),'gray')}</div>
+      <div class="sec" style="margin-top:20px"><div class="k-row"><p class="sec-t" style="margin:0">이번 주 안부</p><span class="small">최근 7일</span></div>
+        <div class="k-big"><div class="k-bar red"><i style="width:${pct}%"></i></div><b>${pct}%</b></div>
+        <div class="k-track"><span></span>${dd.map(x=>`<span class="dh ${x.x===S.day?'now':''}">${'일월화수목금토'[dOf(x.x).getDay()]}</span>`).join('')}
+          <span class="rl">소식</span>${dd.map(x=>`<i class="k-dot ${x.on?'on':''}"></i>`).join('')}
+          <span class="rl">기분</span>${dd.map(x=>x.mood?`<span class="dm">${moodIcon(x.mood)}</span>`:`<i class="k-dot"></i>`).join('')}</div></div>
+      <div class="sec" style="margin-top:24px"><p class="sec-t">한마디 보내기</p><div class="k-chips">${['밥은 뭇나?','마, 내도 기분 좋네','주말에 전화할게요'].map(x=>`<button data-reply="${x}">${x}</button>`).join('')}</div></div>
+      <div class="fill"></div><div class="k-cta">${call}</div></div>`;
   }
   el.innerHTML=h;
   if(kidToast){const t=document.createElement('div');t.className='toast';t.textContent=kidToast;el.appendChild(t);kidToast=null;setTimeout(()=>t.remove(),1900);}
@@ -389,6 +444,7 @@ function bindKid(){
   const ph=$('#dadPhone',el);if(ph)ph.oninput=e=>{S.phone=e.target.value.replace(/[^\d-]/g,'');save();};
   const inv=$('#invite',el);if(inv)inv.onclick=()=>{nav('kid-fwd',()=>{S.stage='invited';S.dadView='chat';save();renderKid();renderDad();});NEWS.q=null;loadNews();showTab('dad');};
   el.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{S.msgs.push({from:'kid',text:b.dataset.reply,day:S.day});save();kidToast='보냈어요';pushMsg={t:kidN(),m:b.dataset.reply};renderKid();renderDad();});
+  const ap=$('#askPhone',el);if(ap)ap.onclick=()=>{const v=(prompt(`${S.dad} 전화번호`,'010-')||'').replace(/[^\d-]/g,'');if(v.replace(/-/g,'').length>=9){S.phone=v;save();kidToast='번호를 저장했어요';}renderKid();};
   const sp=$('#savePhone',el);if(sp)sp.onclick=()=>{const v=($('#phoneIn',el).value||'').replace(/[^\d-]/g,'');if(v.replace(/-/g,'').length<9){kidToast='번호를 다시 확인해 주세요';renderKid();return;}S.phone=v;save();renderKid();};
 }
 
