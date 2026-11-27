@@ -1,0 +1,5 @@
+{
+  "cleanUrls": true,
+  "crons": [{ "path": "/api/cron", "schedule": "30 22 * * *" }],
+  "headers": [{ "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }, { "key": "Service-Worker-Allowed", "value": "/" }] }]
+}

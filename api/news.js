@@ -42,9 +42,7 @@ async function fromGoogle(q) {
   return items;
 }
 
-export default async function handler(req, res) {
-  const q = String((req.query && req.query.q) || '').slice(0, 40).trim();
-  if (!q) { res.status(400).json({ error: 'q가 필요해요' }); return; }
+export async function getNews(q) {
   const { NAVER_CLIENT_ID: id, NAVER_CLIENT_SECRET: secret } = process.env;
   let items = [], source = '';
   try {
@@ -53,6 +51,13 @@ export default async function handler(req, res) {
   if (!items.length) {
     try { items = await fromGoogle(q); source = 'google'; } catch (e) { items = []; }
   }
+  return { source, items };
+}
+
+export default async function handler(req, res) {
+  const q = String((req.query && req.query.q) || '').slice(0, 40).trim();
+  if (!q) { res.status(400).json({ error: 'q가 필요해요' }); return; }
+  const { source, items } = await getNews(q);
   res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=1800');
   res.status(items.length ? 200 : 502).json({ q, source, items });
 }

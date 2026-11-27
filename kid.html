@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>별일없재? 가족</title>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="/manifest-kid.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="별일없재">
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/pilot.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><img src="/logo.png" alt=""><span>별일없재?</span><span class="who" id="who"></span></header>
+  <main id="app" aria-live="polite"><div class="skel" style="margin-top:40px;width:60%"></div><div class="skel"></div></main>
+</div>
+<script type="module">
+import { api, keys, enablePush, pushOn, pushSupported, isIOS, standalone, registerSW, hm, clock, ago, dayWord, esc, toast, swap } from '/pilot.js';
+
+const STORE = 'byeolil-kid';
+const app = document.getElementById('app');
+const MAIN = ['롯데 자이언츠', 'NC 다이노스'];
+const OTHER = ['삼성 라이온즈', 'KIA 타이거즈', '한화 이글스', 'LG 트윈스', '두산 베어스', 'SSG 랜더스', 'KT 위즈', '키움 히어로즈'];
+const REPLIES = ['밥은 뭇나?', '마, 내도 기분 좋네', '주말에 전화할게요'];
+const short = t => t.split(' ')[0];
+let k = keys(STORE), st = null, timer = null, lastSig = '';
+
+registerSW();
+navigator.serviceWorker?.addEventListener('message', () => refresh());
+document.addEventListener('visibilitychange', () => { if (!document.hidden && k) refresh(); });
+
+async function notReady(e) {
+  await swap(app, `<h1>잠깐 준비 중이에요</h1><p class="lead">${esc(e.status === 503 ? '서버 저장소를 연결하는 중이에요. 조금 뒤에 다시 열어 주세요.' : e.message)}</p>
+  <div class="stack"><button class="btn ghost" id="retry">다시 시도</button></div>`);
+  app.querySelector('#retry').onclick = () => location.reload();
+}
+
+// ── 1. 설정 ──
+async function setup() {
+  const f = { dad: '아부지', kid: '', team: MAIN[0], quiet: 2 };
+  await swap(app, `
+    <h1>아버지 아침 안부,<br>야구 소식으로 받아요</h1>
+    <p class="lead">아버지가 응원팀 소식을 열면 여기로 '별일없으심'이 와요.</p>
+    <label class="field"><span>아버지를 뭐라고 부르세요?</span><input class="input" id="dad" value="아부지" maxlength="8"></label>
+    <label class="field"><span>아버지가 부르는 내 이름</span><input class="input" id="kid" placeholder="예: 막내, 지우" maxlength="8"></label>
+    <div class="field"><span>응원하시는 팀</span>
+      <div class="seg big" id="main">${MAIN.map(t => `<button type="button" data-t="${t}" aria-pressed="${t === f.team}">${short(t)}</button>`).join('')}</div>
+      <select class="select" id="other" style="margin-top:8px"><option value="">다른 팀</option>${OTHER.map(t => `<option>${t}</option>`).join('')}</select>
+    </div>
+    <div class="field"><span>며칠 조용하면 알려 드릴까요?</span>
+      <div class="seg" id="quiet">${[1, 2, 3].map(n => `<button type="button" data-q="${n}" aria-pressed="${n === 2}">${dayWord(n)}</button>`).join('')}</div>
+    </div>
+    <div class="grow"></div>
+    <div class="stack"><button class="btn" id="go">연결 링크 만들기</button></div>`);
+  const $ = s => app.querySelector(s);
+  $('#main').onclick = e => { const b = e.target.closest('button'); if (!b) return; f.team = b.dataset.t; $('#other').value = ''; [...$('#main').children].forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  $('#other').onchange = e => { if (!e.target.value) return; f.team = e.target.value; [...$('#main').children].forEach(x => x.setAttribute('aria-pressed', false)); };
+  $('#quiet').onclick = e => { const b = e.target.closest('button'); if (!b) return; f.quiet = +b.dataset.q; [...$('#quiet').children].forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  $('#go').onclick = async () => {
+    f.dad = $('#dad').value.trim() || '아부지'; f.kid = $('#kid').value.trim() || '자녀';
+    $('#go').disabled = true; $('#go').textContent = '만드는 중…';
+    try {
+      const r = await api('/api/pair', f);
+      localStorage.setItem(STORE, JSON.stringify({ p: r.id, k: r.kidKey }));
+      localStorage.setItem(STORE + ':dadlink', `${location.origin}/dad?p=${r.id}&k=${r.dadKey}`);
+      history.replaceState(null, '', `/kid?p=${r.id}&k=${r.kidKey}`);
+      k = { p: r.id, k: r.kidKey };
+      await refresh(true);
+    } catch (e) { $('#go').disabled = false; $('#go').textContent = '연결 링크 만들기'; toast(e.message); }
+  };
+}
+
+// ── 2. 링크 보내기 (아버지가 아직 안 받음) ──
+async function share() {
+  const link = localStorage.getItem(STORE + ':dadlink');
+  await swap(app, `
+    <h1>${esc(st.dad)}께<br>이 링크를 보내 주세요</h1>
+    <p class="lead">카톡이나 문자로 보내면 돼요. ${esc(st.dad)}가 열어서 '받을게'를 누르면 여기 바로 떠요.</p>
+    ${link ? `<div class="linkbox" id="lk">${esc(link)}</div>
+    <div class="stack"><button class="btn" id="sh">메신저로 보내기</button><button class="btn ghost" id="cp">링크 복사</button></div>`
+    : `<p class="note">이 기기에는 아버지용 링크가 없어요. 링크를 만든 기기에서 보내 주세요.</p>`}
+    <section class="sec" style="margin-top:28px"><h2>알림</h2>${pushBlock()}</section>
+    <div class="grow"></div>
+    <p class="muted">기다리는 중 · 20초마다 확인해요</p>`);
+  const $ = s => app.querySelector(s);
+  if (link) {
+    const text = `${st.dad}, 아침마다 ${short(st.team)} 소식 한 줄 보내 드릴게요. 한번 눌러 보이소`;
+    $('#sh').onclick = async () => { if (navigator.share) { try { await navigator.share({ title: '별일없재?', text, url: link }); } catch {} } else copy(link); };
+    $('#cp').onclick = () => copy(link);
+  }
+  bindPush();
+}
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast('링크를 복사했어요'); } catch { toast('길게 눌러 복사해 주세요'); } }
+
+function pushBlock() {
+  if (pushOn()) return `<p class="lead">켜져 있어요. 아버지가 소식을 보시거나, 조용한 날이 이어지면 알려 드려요.</p>`;
+  if (!pushSupported && isIOS && !standalone) return `<p class="lead">아이폰은 공유 버튼 → '홈 화면에 추가'로 연 뒤에 알림을 켤 수 있어요.</p>`;
+  if (!pushSupported) return `<p class="lead">이 브라우저는 알림을 못 받아요. 화면을 열면 바로 확인돼요.</p>`;
+  return `<p class="lead" style="margin-bottom:12px">아버지가 소식을 보시면 알림으로 알려 드려요.</p><button class="btn ghost" id="push">알림 켜기</button>`;
+}
+function bindPush() {
+  const b = app.querySelector('#push'); if (!b) return;
+  b.onclick = async () => { b.disabled = true; try { await enablePush(k.p, k.k); toast('알림을 켰어요'); lastSig = ''; render(); } catch (e) { b.disabled = false; toast(e.message); } };
+}
+
+// ── 3. 대시보드 ──
+function headline() {
+  const t = short(st.team), d = esc(st.dad);
+  if (st.status === 'ok') return { big: `<span class="ok">별일없으심 ✔</span>`, lead: `${d}가 ${clock(st.openedToday)}에 ${t} 소식 보셨어요.` };
+  if (st.status === 'late') return { big: '평소보다<br>늦으시네요', lead: `보통 ${hm(st.pattern.median)}쯤 보시는데 아직이에요. 바쁘신 걸 수도 있어요.` };
+  if (st.status === 'quiet') return { big: `${dayWord(st.quietDays)}째<br>조용하세요`, lead: `${d}가 ${dayWord(st.quietDays)} 동안 소식을 안 여셨어요. 전화 한번 드려 보세요.` };
+  return { big: '아직 오늘<br>소식 전이에요', lead: st.pattern ? `보통 ${hm(st.pattern.median)}쯤 보세요.` : '며칠 쓰시면 평소 보시는 시간을 알아서 익혀요.' };
+}
+function dashboard() {
+  const h = headline(), tel = localStorage.getItem(STORE + ':tel') || '';
+  const wk = ['일', '월', '화', '수', '목', '금', '토'];
+  const opened = st.days.filter(x => x.opened).length;
+  const msgs = st.msgs.slice(0, 8);
+  const callBtn = tel ? `<a class="btn ${st.status === 'quiet' ? 'red' : 'ghost'}" href="tel:${esc(tel)}">${esc(st.dad)}께 전화하기</a>`
+    : `<button class="btn ${st.status === 'quiet' ? 'red' : 'ghost'}" id="settel">전화번호 저장하고 전화하기</button>`;
+  return `
+    <section class="status">
+      <span class="pill ${st.status === 'ok' ? 'pink' : ''}">${esc(st.dad)} · ${short(st.team)}</span>
+      <p class="big">${h.big}</p>
+      <p class="lead">${h.lead}</p>
+      ${st.moodToday ? `<p class="mood-now" aria-label="오늘 기분">${st.moodToday}<span class="muted" style="margin-left:8px;vertical-align:middle">오늘 기분</span></p>` : ''}
+      ${st.status === 'quiet' || st.status === 'late' ? `<div class="stack">${callBtn}</div>` : ''}
+    </section>
+    <section class="sec">
+      <h2>최근 7일 <span class="muted" style="font-weight:500;margin-left:4px">${opened}일 보셨어요 · ${Math.round(opened / 7 * 100)}%</span></h2>
+      <div class="week">${st.days.map(x => `<i class="${x.opened ? 'on' : ''} ${x.date === st.today ? 'today' : ''}" title="${x.date}"></i>`).join('')}</div>
+      <div class="weekl">${st.days.map(x => `<span>${x.date === st.today ? '오늘' : wk[new Date(x.date + 'T00:00:00+09:00').getDay()]}</span>`).join('')}</div>
+    </section>
+    <section class="sec">
+      <h2>평소 보시는 시간</h2>
+      <p class="lead">${st.pattern ? `${hm(st.pattern.median)}쯤, 앞뒤로 ${st.pattern.spread}분 정도 (최근 ${st.pattern.n}일 기록)` : '아직 기록이 3일이 안 돼요.'}</p>
+      <p class="muted" style="margin-top:6px">${st.pattern ? `오늘 ${hm(st.pattern.lateAfter)}이 지나도 안 보시면 '늦으시네요'로 바뀌어요.` : '사흘 넘게 쓰면 평소 시간과 흩어진 정도를 계산해서, 크게 늦으시는 날을 먼저 알려 드려요.'}</p>
+    </section>
+    <section class="sec">
+      <h2>한마디 보내기</h2>
+      <div class="chips" id="rep">${REPLIES.map(r => `<button class="chip" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+      ${msgs.length ? `<ul class="msgs">${msgs.slice().reverse().map(m => `<li class="${m.from === 'kid' ? 'me' : ''}"><span class="b">${esc(m.text)}</span><span class="t">${m.from === 'kid' ? '나' : esc(st.dad)} · ${ago(m.at)}</span></li>`).join('')}</ul>` : ''}
+    </section>
+    <section class="sec">
+      <h2>전화</h2>
+      ${tel ? `<p class="lead" style="margin-bottom:12px">${esc(tel)} <button class="btn text" style="display:inline;width:auto;height:auto" id="settel">바꾸기</button></p>${st.status === 'quiet' || st.status === 'late' ? '' : callBtn}` : `<p class="lead" style="margin-bottom:12px">번호는 이 기기에만 저장돼요.</p>${callBtn}`}
+    </section>
+    <section class="sec"><h2>알림</h2>${pushBlock()}</section>
+    <p class="muted" style="padding-top:8px">20초마다 새로 확인해요</p>`;
+}
+
+async function render() {
+  if (!st) return;
+  if (!st.accepted) { const sig = 'share' + pushOn(); if (sig !== lastSig) { lastSig = sig; share(); } return; }
+  const sig = JSON.stringify([st.status, st.openedToday, st.moodToday, st.msgs.length, st.quietDays, pushOn(), localStorage.getItem(STORE + ':tel')]);
+  if (sig === lastSig) return;
+  const first = !lastSig.startsWith('[');
+  lastSig = sig;
+  if (first) await swap(app, dashboard()); else app.innerHTML = dashboard();
+  document.getElementById('who').textContent = `${st.kid}의 화면`;
+  app.querySelector('#rep').onclick = async e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    b.disabled = true;
+    try { st = await api('/api/event', { id: k.p, key: k.k, type: 'reply', data: b.dataset.r }); toast(`${st.dad}께 보냈어요`); render(); } catch (er) { toast(er.message); b.disabled = false; }
+  };
+  app.querySelectorAll('#settel').forEach(b => b.onclick = () => {
+    const v = prompt(`${st.dad} 전화번호`, localStorage.getItem(STORE + ':tel') || '010-');
+    if (v && /\d{3,}/.test(v)) { localStorage.setItem(STORE + ':tel', v.replace(/[^\d+-]/g, '')); render(); }
+  });
+  bindPush();
+}
+
+async function refresh(force) {
+  if (!k) return;
+  try {
+    st = await api(`/api/state?id=${encodeURIComponent(k.p)}&key=${encodeURIComponent(k.k)}`);
+    if (force) lastSig = '';
+    render();
+  } catch (e) {
+    if (e.status === 404) { localStorage.removeItem(STORE); k = null; toast('링크가 맞지 않아 새로 만들어요'); setup(); }
+    else if (!st) notReady(e);
+  }
+}
+
+if (!k) setup(); else refresh();
+timer = setInterval(() => { if (!document.hidden) refresh(); }, 20000);
+</script>
+</body>
+</html>
