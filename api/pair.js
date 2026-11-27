@@ -14,6 +14,7 @@ export default async function handler(req, res) {
       dad: clean(b.dad, 8, '아부지'), kid: clean(b.kid, 8, '자녀'),
       team, quiet: [1, 2, 3].includes(+b.quiet) ? +b.quiet : 2,
       createdAt: new Date().toISOString(), acceptedAt: null,
+      from: /^[a-z0-9_-]{1,24}$/i.test(b.from || '') ? String(b.from).toLowerCase() : 'direct',
     };
     await savePair(p);
     await redis(['SADD', K.pairs, p.id]);

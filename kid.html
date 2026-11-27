@@ -18,7 +18,7 @@
   <main id="app" aria-live="polite"><div class="skel" style="margin-top:40px;width:60%"></div><div class="skel"></div></main>
 </div>
 <script type="module">
-import { api, keys, enablePush, pushOn, pushSupported, isIOS, standalone, registerSW, hm, clock, ago, dayWord, esc, toast, swap } from '/pilot.js';
+import { api, keys, enablePush, pushOn, pushSupported, isIOS, standalone, registerSW, hm, clock, ago, dayWord, esc, toast, swap, track, fromTag } from '/pilot.js';
 import { ICON, moodIcon, MOOD_LABEL } from '/icons.js';
 
 const STORE = 'byeolil-kid';
@@ -30,6 +30,7 @@ const short = t => t.split(' ')[0];
 let k = keys(STORE), st = null, timer = null, lastSig = '';
 
 registerSW();
+track('kid');
 navigator.serviceWorker?.addEventListener('message', () => refresh());
 document.addEventListener('visibilitychange', () => { if (!document.hidden && k) refresh(); });
 
@@ -64,7 +65,7 @@ async function setup() {
     f.dad = $('#dad').value.trim() || '아부지'; f.kid = $('#kid').value.trim() || '자녀';
     $('#go').disabled = true; $('#go').textContent = '만드는 중…';
     try {
-      const r = await api('/api/pair', f);
+      const r = await api('/api/pair', { ...f, from: fromTag() });
       localStorage.setItem(STORE, JSON.stringify({ p: r.id, k: r.kidKey }));
       localStorage.setItem(STORE + ':dadlink', `${location.origin}/dad?p=${r.id}&k=${r.dadKey}`);
       history.replaceState(null, '', `/kid?p=${r.id}&k=${r.kidKey}`);

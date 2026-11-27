@@ -402,6 +402,8 @@ function fit(){const mob=matchMedia('(max-width:900px)').matches,s=mob?1:Math.mi
 addEventListener('resize',fit);fit();
 renderDad();renderKid();
 if(S.stage!=='setup')loadNews();
+// 방문 기록 (기기 임의 번호와 유입 경로만)
+(function(){try{var f=new URLSearchParams(location.search).get('from');if(f&&/^[a-z0-9_-]{1,24}$/i.test(f))localStorage.setItem('byeolil-from',f.toLowerCase());var v=localStorage.getItem('byeolil-vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('byeolil-vid',v);}navigator.sendBeacon('/api/track',new Blob([JSON.stringify({page:'home',from:localStorage.getItem('byeolil-from')||'direct',vid:v})],{type:'application/json'}));}catch(e){}})();
 </script>
 </body>
 </html>

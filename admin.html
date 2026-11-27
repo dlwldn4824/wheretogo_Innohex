@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>별일없제? 파일럿 현황</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/pilot.css">
+<style>
+.wrap{max-width:720px}
+.fn{display:grid;gap:10px;margin-top:8px}
+.fn .row{display:grid;grid-template-columns:180px 1fr 64px;align-items:center;gap:12px;font-size:14px}
+.fn .bar{height:28px;border-radius:8px;background:var(--neutral);overflow:hidden}
+.fn .bar i{display:block;height:100%;background:var(--ink);border-radius:8px;transition:width 600ms var(--ease)}
+.fn .row:last-child .bar i{background:var(--red)}
+.fn b{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--sub);font-weight:600;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+.kpi{padding:16px;border-radius:var(--r-box);background:#fff;box-shadow:var(--lift);border:1px solid #F1F2F4}
+.kpi b{display:block;font-size:26px;letter-spacing:-.02em}
+.kpi span{font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><img src="/logo.png" alt=""><span>파일럿 현황</span><span class="who" id="upd"></span></header>
+  <main id="app">
+    <section class="sec" id="login">
+      <h2>관리자 토큰</h2>
+      <input class="input" id="tok" type="password" autocomplete="off" placeholder="ADMIN_TOKEN">
+      <div class="stack"><button class="btn" id="go">보기</button></div>
+    </section>
+    <div id="out" hidden>
+      <section class="sec"><h2>퍼널</h2><div class="fn" id="fn"></div></section>
+      <section class="sec"><h2>핵심 비율</h2><div class="kpis" id="kpis"></div></section>
+      <section class="sec"><h2>유입 경로</h2><table id="src"></table>
+        <p class="muted" style="margin-top:8px">링크에 ?from=qr 처럼 꼬리표를 붙이면 경로별로 나뉩니다.</p></section>
+      <section class="sec"><h2>최근 7일 화면 열람</h2><table id="daily"></table></section>
+      <section class="sec"><p class="muted" id="ex"></p></section>
+    </div>
+  </main>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token = sessionStorage.getItem('byeolil-admin') || '';
+async function load() {
+  const r = await fetch('/api/metrics?token=' + encodeURIComponent(token));
+  if (!r.ok) { $('#login').hidden = false; $('#out').hidden = true; if (token) alert('토큰이 맞지 않아요'); return; }
+  sessionStorage.setItem('byeolil-admin', token);
+  const d = await r.json();
+  $('#login').hidden = true; $('#out').hidden = false;
+  const max = Math.max(1, ...d.funnel.map(x => x.n));
+  $('#fn').innerHTML = d.funnel.map(x => `<div class="row"><span>${esc(x.step)}</span><div class="bar"><i style="width:${x.n / max * 100}%"></i></div><b>${x.n}${x.of != null ? '/' + x.of : ''}</b></div>`).join('');
+  const R = d.rates, k = (v, l) => `<div class="kpi"><b>${v == null ? '–' : v + '%'}</b><span>${l}</span></div>`;
+  $('#kpis').innerHTML = k(R.acceptRate, '수락률') + k(R.dadOpenRate, '아버지 링크 열람률') + k(R.nextDayReturnRate, '다음 날 재방문율') + k(R.pushRate, '알림 허용률') + k(R.dailyOpenRate, '일일 열람률') + k(R.kidReplyRate, '자녀 답장 비율');
+  const rows = Object.entries(d.sources).sort((a, b) => b[1].visitors - a[1].visitors);
+  $('#src').innerHTML = '<tr><th>경로</th><th>방문(기기)</th><th>링크</th><th>아버지 열람</th><th>수락</th><th>다음 날</th></tr>' + rows.map(([f, s]) => `<tr><td>${esc(f)}</td><td>${s.visitors}</td><td>${s.pairs}</td><td>${s.dadOpened}</td><td>${s.accepted}</td><td>${s.nextDay}</td></tr>`).join('');
+  $('#daily').innerHTML = '<tr><th>날짜</th><th>시연</th><th>가족</th><th>아버지</th></tr>' + d.daily.map(x => `<tr><td>${x.date.slice(5)}</td><td>${x.home}</td><td>${x.kid}</td><td>${x.dad}</td></tr>`).join('');
+  $('#ex').textContent = d.excluded.length ? `집계에서 뺀 연결: ${d.excluded.join(', ')}` : '';
+  $('#upd').textContent = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ' 기준';
+}
+$('#go').onclick = () => { token = $('#tok').value.trim(); load(); };
+if (token) load();
+setInterval(() => { if (token && !document.hidden) load(); }, 30000);
+</script>
+</body>
+</html>

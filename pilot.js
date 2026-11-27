@@ -64,3 +64,16 @@ export function swap(el, html, dir = 'fwd') {
   }
   run(); return Promise.resolve();
 }
+
+// 방문 기록: 기기 임의 번호와 유입 경로만 보낸다
+export function fromTag() {
+  const f = new URLSearchParams(location.search).get('from');
+  if (f && /^[a-z0-9_-]{1,24}$/i.test(f)) localStorage.setItem('byeolil-from', f.toLowerCase());
+  return localStorage.getItem('byeolil-from') || 'direct';
+}
+export function track(page, id) {
+  let vid = localStorage.getItem('byeolil-vid');
+  if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem('byeolil-vid', vid); }
+  const body = JSON.stringify({ page, from: fromTag(), vid, id });
+  try { navigator.sendBeacon ? navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' })) : fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }); } catch {}
+}
