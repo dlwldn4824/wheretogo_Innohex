@@ -32,7 +32,11 @@ async function fromGoogle(q) {
     const get = (tag) => { const mm = m[1].match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`)); return mm ? strip(mm[1].replace(/<!\[CDATA\[|\]\]>/g, '')) : ''; };
     const press = get('source');
     let title = get('title');
-    if (press) { const i = title.lastIndexOf(' - '); if (i > 0 && title.slice(i + 3).trim().length <= press.length + 2) title = title.slice(0, i).trim(); }
+    if (press) {
+      const esc = press.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`[\\s\\u00a0]*[-–—|][\\s\\u00a0]*${esc}[\\s\\u00a0]*$`);
+      for (let k = 0; k < 3 && re.test(title); k++) title = title.replace(re, '').trim();
+    }
     return { title, link: get('link'), press, date: get('pubDate') ? new Date(get('pubDate')).toISOString() : null };
   });
   return items;
