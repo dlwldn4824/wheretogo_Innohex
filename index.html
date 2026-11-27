@@ -4,359 +4,377 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>별일없재?</title>
-<meta name="description" content="야구 한 줄로 묻는 안부. 아버지가 응원팀 소식을 열면, 떠난 자녀에게 '별일없으심'이 갑니다.">
+<meta name="description" content="관심사 한 줄로 묻는 안부. 아버지가 오늘의 소식을 열면, 떠난 자녀에게 '별일없으심'이 갑니다.">
 <link rel="icon" href="logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-/* 기준: 앱 라이트 UI 토큰. 카드로 두르지 않고 선과 여백으로 나눈다. 강조(레드)는 데이터와 기본 버튼 하나에만. */
+/* 토큰: 앱 라이트 UI. 면은 선과 여백으로 나눈다. 레드는 기본 버튼과 데이터에만. 간격은 4의 배수. */
 :root{
   --bg:#FFFFFF; --ink:#17181C; --body:#5F646D; --sub:#8A8F98;
   --line:#ECEDEF; --neutral:#F3F4F6; --box:#FAFAFB; --pink:#FCEEED; --red:#E0443F;
   --r-card:18px; --r-box:14px; --r-btn:13px;
-  --font:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;
-  --t-press:150ms; --t-hover:220ms; --t-text:480ms; --t-card:560ms; --t-brand:850ms;
-  --ease:cubic-bezier(.22,.8,.24,1);
+  --gx:24px;
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{background:var(--neutral);color:var(--ink);font:15px/1.55 var(--font);overflow:hidden}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+body{background:#F6F7F8;color:var(--ink);font:15px/1.6 var(--font);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
-/* ── 데모 바 ── */
-.demo{height:64px;display:flex;align-items:center;gap:16px;padding:0 max(20px,env(safe-area-inset-left,0px));background:var(--bg);border-bottom:1px solid var(--line)}
-.demo .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px}
-.demo .brand img{width:30px;height:30px}
-.demo .tag{font-size:12px;color:var(--sub)}
-.demo .ctrl{margin-left:auto;display:flex;gap:8px}
-.chipbtn{white-space:nowrap;flex:none;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:500;background:var(--bg);transition:background var(--t-hover) var(--ease),transform var(--t-press) var(--ease)}
-.chipbtn:hover{background:var(--neutral)}
-.chipbtn:active{transform:scale(.98)}
+/* ── 시연 바 ── */
+.demo{height:60px;display:flex;align-items:center;gap:12px;padding:0 max(24px,env(safe-area-inset-left,0px));background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.brand img{width:28px;height:28px}
+.demo .note{font-size:13px;color:var(--sub);margin-left:8px}
+.ctrl{margin-left:auto;display:flex;gap:6px}
+.ctrl button{height:32px;padding:0 12px;border-radius:8px;font-size:13px;color:var(--body);white-space:nowrap;flex:none;transition:background 200ms var(--ease)}
+.ctrl button:hover{background:var(--neutral);color:var(--ink)}
 .tabs{display:none}
 
-/* ── 무대: 두 폰 ── */
-.stage{height:calc(100% - 64px);display:flex;align-items:center;justify-content:center;gap:72px;padding:20px}
-.device{display:flex;flex-direction:column;align-items:center;gap:14px}
-.device .who{font-size:13px;color:var(--sub);font-weight:500}
-.device .who b{color:var(--ink)}
+/* ── 두 폰 ── */
+.stage{height:calc(100% - 60px);display:flex;align-items:center;justify-content:center;gap:88px}
+.device{display:flex;flex-direction:column;align-items:center;gap:12px}
+.device .who{font-size:13px;color:var(--sub)}
 .phone{position:relative;width:360px;height:731px;flex:none}
-.phone .bezel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.bezel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .screen{position:absolute;left:18px;top:15px;width:324px;height:702px;border-radius:46px;overflow:hidden;background:var(--bg);z-index:1}
+#dad{view-transition-name:dad}
+#kid{view-transition-name:kid}
 
-/* ── 화면 공통 ── */
-.view{position:absolute;inset:0;display:flex;flex-direction:column;padding:58px 20px 26px;overflow-y:auto;scrollbar-width:none}
+/* ── 화면 ── */
+.view{position:absolute;inset:0;display:flex;flex-direction:column;padding:64px var(--gx) 28px;overflow-y:auto;scrollbar-width:none}
 .view::-webkit-scrollbar{display:none}
-.view[hidden]{display:none!important}
-.enter>*{animation:rise var(--t-text) var(--ease) both}
-.enter>*:nth-child(2){animation-delay:40ms}.enter>*:nth-child(3){animation-delay:80ms}.enter>*:nth-child(4){animation-delay:120ms}.enter>*:nth-child(5){animation-delay:160ms}.enter>*:nth-child(6){animation-delay:200ms}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.eyebrow{font-size:11px;letter-spacing:.12em;font-weight:700;color:var(--sub)}
-h1,h2{margin:0;font-weight:900;letter-spacing:-.01em;text-wrap:balance}
-h1{font-size:25px;line-height:1.32}
-h2{font-size:15px}
-p{margin:0}
-.muted{color:var(--sub);font-size:13px}
-.body{color:var(--body);font-size:14px}
-.hr{height:1px;background:var(--line);margin:18px 0;flex:none}
-.grow{flex:1}
-.btn{text-decoration:none;display:flex;align-items:center;justify-content:center;height:52px;border-radius:var(--r-btn);font-weight:700;font-size:16px;background:var(--ink);color:#fff;transition:transform var(--t-press) var(--ease),opacity var(--t-hover);flex:none}
+.title{font-size:24px;line-height:1.38;font-weight:700;letter-spacing:-.025em;margin:0;text-wrap:balance}
+.desc{font-size:15px;color:var(--body);margin:8px 0 0}
+.small{font-size:13px;color:var(--sub)}
+.sec{margin-top:32px}
+.sec-t{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 12px}
+.rule{height:1px;background:var(--line);margin:24px 0;flex:none}
+.fill{flex:1;min-height:24px}
+.btn{height:54px;border-radius:var(--r-btn);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;background:var(--ink);color:#fff;text-decoration:none;flex:none;transition:transform 140ms var(--ease),opacity 200ms}
 .btn.red{background:var(--red)}
 .btn:active{transform:scale(.98)}
-.btn[disabled]{opacity:.35;pointer-events:none}
-.link{height:40px;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:14px}
-.field{border:1px solid var(--line);border-radius:var(--r-box);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
-.field label{font-size:11px;color:var(--sub)}
-.field input{border:0;font:inherit;font-size:16px;font-weight:700;color:var(--ink);padding:0;background:none}
-.seg{display:flex;gap:8px;flex-wrap:wrap}
-.seg button{height:36px;padding:0 15px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:500;transition:background var(--t-hover),color var(--t-hover),border-color var(--t-hover),transform var(--t-press)}
-.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.seg button:active{transform:scale(.97)}
-.label{font-size:13px;font-weight:700;margin:16px 0 8px}
+.btn[disabled]{opacity:.3;pointer-events:none}
+.textbtn{height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--sub);margin-top:4px}
+.input{width:100%;height:52px;border:1px solid var(--line);border-radius:var(--r-box);padding:0 16px;font-size:16px;font-weight:500;background:var(--bg);transition:border-color 200ms}
+.input:focus{border-color:var(--ink);outline:none}
+.flabel{display:block;font-size:13px;color:var(--body);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--body);transition:background 200ms var(--ease),color 200ms,border-color 200ms,transform 140ms}
+.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips button:active{transform:scale(.97)}
+.list{display:flex;flex-direction:column}
+.list>*{padding:15px 0;border-bottom:1px solid var(--line);font-size:15px}
+.list>*:first-child{border-top:1px solid var(--line)}
 
-/* 아버지: 메신저 */
-.chat{background:#EEF0F3}
-.chat .bar{font-weight:900;font-size:17px;margin-bottom:14px}
-.bubble{background:#fff;border-radius:4px 16px 16px 16px;padding:10px 13px;font-size:14px;max-width:84%;margin-bottom:8px;animation:rise var(--t-card) var(--ease) both}
-.bubble.me{align-self:flex-end;background:#FFE76A;border-radius:16px 4px 16px 16px}
-.lk{width:84%;background:#fff;border-radius:16px;overflow:hidden;animation:rise var(--t-card) var(--ease) both;animation-delay:120ms;text-align:left;transition:transform var(--t-press)}
-.lk:active{transform:scale(.98)}
-.lk .top{display:flex;gap:10px;align-items:center;padding:14px}
-.lk .top img{width:42px;height:42px}
-.lk .top b{display:block;font-size:15px}
-.lk .bot{background:var(--neutral);padding:10px 14px;font-size:13px;font-weight:700}
-.from{font-size:11px;color:var(--sub);margin-bottom:4px}
+/* 아버지 · 메신저 */
+.chat{background:#F1F2F4;padding-top:60px}
+.chat .head{font-size:16px;font-weight:600;text-align:center;margin-bottom:24px}
+.from{font-size:12px;color:var(--sub);margin-bottom:6px}
+.bubble{background:#fff;border-radius:4px 16px 16px 16px;padding:10px 14px;font-size:14px;line-height:1.55;max-width:82%;margin-bottom:6px}
+.bubble.me{align-self:flex-end;background:var(--ink);color:#fff;border-radius:16px 4px 16px 16px}
+.card{width:82%;background:#fff;border-radius:16px;overflow:hidden;transition:transform 140ms var(--ease)}
+.card:active{transform:scale(.98)}
+.card .t{display:flex;gap:12px;align-items:center;padding:14px}
+.card .t img{width:40px;height:40px}
+.card .t b{display:block;font-weight:600;font-size:15px}
+.card .b{border-top:1px solid var(--line);padding:11px 14px;font-size:13px;font-weight:600}
 
-/* 아버지: 동의 */
-.promise{display:flex;flex-direction:column}
-.promise div{display:flex;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px}
-.promise div:first-child{border-top:1px solid var(--line)}
-.promise div::before{content:"✓";font-weight:900}
-.hl{color:var(--red)}
-
-/* 시스템 알림 다이얼로그 */
-.dim{position:absolute;inset:0;background:rgba(23,24,28,.42);display:flex;align-items:center;justify-content:center;padding:22px;z-index:3;animation:fade var(--t-hover) both}
-.dialog{background:#fff;border-radius:16px;width:100%;text-align:center;overflow:hidden;animation:pop var(--t-card) var(--ease) both}
-.dialog .in{padding:20px 18px}
-.dialog b{display:block;font-size:15px;margin-bottom:6px}
+/* 아버지 · 동의 */
+.check-list>*{display:flex;gap:10px}
+.check-list>*::before{content:"";width:16px;height:16px;flex:none;margin-top:3px;background:no-repeat center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='%2317181C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.sheet{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:28px;background:rgba(23,24,28,0);transition:background 260ms var(--ease)}
+.sheet.show{background:rgba(23,24,28,.38)}
+.dialog{width:100%;background:#fff;border-radius:16px;overflow:hidden;text-align:center;opacity:0;transform:scale(.96);transition:opacity 260ms var(--ease),transform 320ms var(--ease)}
+.sheet.show .dialog{opacity:1;transform:none}
+.dialog .in{padding:22px 20px 18px}
+.dialog b{display:block;font-weight:600;font-size:16px;line-height:1.45;margin-bottom:6px}
 .dialog .row{display:flex;border-top:1px solid var(--line)}
-.dialog .row button{flex:1;height:46px;color:#2f6fdb;font-size:15px}
-.dialog .row button+button{border-left:1px solid var(--line);font-weight:700}
-@keyframes fade{from{opacity:0}}
-@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.dialog .row button{flex:1;height:48px;color:#2f6fdb;font-size:16px;text-align:center}
+.dialog .row button+button{border-left:1px solid var(--line);font-weight:600}
 
-/* 아버지: 홈 화면 */
-.home{background:linear-gradient(165deg,#E6E8EC,#B5BAC4);padding-left:14px;padding-right:14px}
-.clock{text-align:center;color:#fff;margin:6px 0 18px}
-.clock .t{font-size:58px;font-weight:700;line-height:1;letter-spacing:-.02em;text-shadow:0 1px 8px rgba(0,0,0,.08)}
-.clock .d{font-size:13px;font-weight:500;opacity:.95}
-.widget{display:block;width:100%;text-align:left;background:#fff;border-radius:var(--r-card);padding:16px;transition:transform var(--t-press) var(--ease);animation:rise var(--t-card) var(--ease) both}
+/* 아버지 · 홈 */
+.home{background:linear-gradient(170deg,#E9EBEF,#BCC1CA);padding-left:16px;padding-right:16px;padding-top:56px}
+.clock{text-align:center;color:#fff;margin-bottom:24px}
+.clock .t{font-size:60px;font-weight:600;line-height:1;letter-spacing:-.03em}
+.clock .d{font-size:14px;margin-top:6px}
+.widget{display:block;width:100%;background:#fff;border-radius:22px;padding:16px 18px 18px;transition:transform 140ms var(--ease)}
 .widget:active{transform:scale(.98)}
-.widget .w1{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--sub)}
-.widget .w1 span:first-child{display:flex;align-items:center;gap:6px}
-.widget .w1 img{width:16px;height:16px}
-.widget .w2{font-size:18px;font-weight:900;line-height:1.38;margin:8px 0 10px}
-.widget .w3{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--body)}
-.widget .w3 .go{background:var(--red);color:#fff;border-radius:var(--r-btn);padding:5px 11px;font-weight:700}
-.widget.done .w3 .go{background:var(--ink)}
-.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:20px 8px}
-.apps i{aspect-ratio:1;border-radius:15px;background:rgba(255,255,255,.5)}
-.banner{position:absolute;left:10px;right:10px;top:50px;background:rgba(255,255,255,.96);border-radius:20px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 28px rgba(23,24,28,.14);z-index:4;animation:drop var(--t-brand) var(--ease) both;text-align:left;width:auto}
-.banner img{width:34px;height:34px;flex:none}
-.banner b{display:block;font-size:13px}
-.banner span{font-size:13px;color:var(--body)}
-.banner.out{animation:lift var(--t-card) var(--ease) both}
-@keyframes drop{from{opacity:0;transform:translateY(-24px)}}
-@keyframes lift{to{opacity:0;transform:translateY(-24px)}}
+.widget .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub)}
+.widget .top span:first-child{display:flex;align-items:center;gap:6px;color:var(--body);font-weight:600}
+.widget .top img{width:18px;height:18px}
+.widget .hl{font-size:17px;font-weight:700;line-height:1.42;letter-spacing:-.02em;margin:10px 0 12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.widget .bot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub)}
+.widget .go{height:28px;padding:0 12px;border-radius:9px;background:var(--red);color:#fff;font-weight:600;display:flex;align-items:center}
+.widget.seen .go{background:var(--neutral);color:var(--ink)}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:24px 10px}
+.apps i{aspect-ratio:1;border-radius:16px;background:rgba(255,255,255,.45)}
+.push{position:absolute;left:10px;right:10px;top:52px;z-index:4;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.97);border-radius:18px;padding:12px 14px;box-shadow:0 8px 24px rgba(23,24,28,.12);transform:translateY(-140%);transition:transform 520ms var(--ease)}
+.push.show{transform:none}
+.push img{width:34px;height:34px;flex:none}
+.push b{display:block;font-size:13px;font-weight:600}
+.push span{font-size:13px;color:var(--body);display:block;line-height:1.4}
 
-/* 아버지: 소식 */
-.back{align-self:flex-start;font-size:14px;color:var(--sub);margin-bottom:12px}
-.newsH{font-size:22px;font-weight:900;line-height:1.4;margin:6px 0 8px}
-.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.moods button{aspect-ratio:1;border:1px solid var(--line);border-radius:var(--r-box);font-size:25px;display:grid;place-items:center;transition:transform var(--t-press) var(--ease),border-color var(--t-hover),background var(--t-hover)}
+/* 아버지 · 소식 */
+.back{display:flex;align-items:center;gap:4px;font-size:15px;color:var(--body);height:32px;margin:-8px 0 16px;align-self:flex-start}
+.meta{font-size:13px;color:var(--sub);margin-top:10px}
+.article{display:flex;justify-content:space-between;align-items:center;height:48px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:20px;font-size:14px;font-weight:600;text-decoration:none}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.moods button{aspect-ratio:1;border-radius:var(--r-box);border:1px solid var(--line);font-size:24px;display:grid;place-items:center;transition:transform 140ms var(--ease),border-color 200ms,background 200ms}
 .moods button:active{transform:scale(.94)}
-.moods button[aria-pressed="true"]{border:2px solid var(--ink);background:var(--neutral);transform:scale(1.04)}
-.sent{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.moods button[aria-pressed="true"]{border-color:var(--ink);background:var(--neutral)}
+.center{align-items:center;justify-content:center;text-align:center}
 
-/* 가족: 대시보드 */
-.greet{font-size:23px;font-weight:900;line-height:1.36}
-.status{border-radius:var(--r-card);padding:20px 18px;transition:background var(--t-card) var(--ease),color var(--t-card)}
+/* 가족 · 대시보드 */
+.status{border-radius:var(--r-card);padding:20px;margin-top:24px}
 .status.ok{background:var(--ink);color:#fff}
 .status.wait{background:var(--box);border:1px solid var(--line)}
 .status.alert{background:var(--pink)}
-.status .s1{font-size:12px;opacity:.7}
-.status .s2{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:900;margin:4px 0 6px}
-.status .s3{font-size:13px;opacity:.8}
-.check{width:28px;height:28px;flex:none}
-.check path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw var(--t-brand) var(--ease) .1s forwards}
+.status .k{font-size:13px;opacity:.7}
+.status .v{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:700;letter-spacing:-.025em;margin:6px 0 4px}
+.status .s{font-size:14px;opacity:.8}
+.status.wait .s,.status.alert .s{color:var(--body);opacity:1}
+.tick{width:24px;height:24px;flex:none}
+.tick path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw 700ms var(--ease) 200ms forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
-.call{margin-top:14px;width:100%}
-.weekhead{display:flex;justify-content:space-between;align-items:baseline}
-.weekhead b{font-size:15px}
-.pct{font-weight:900;font-variant-numeric:tabular-nums;color:var(--red)}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0 10px}
-.days span{height:30px;border-radius:9px;background:var(--neutral);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--sub);transition:background var(--t-card),color var(--t-card)}
+.callbox{margin-top:16px;display:flex;gap:8px}
+.callbox .input{flex:1;min-width:0;height:54px}
+.callbox .btn{padding:0 18px}
+.wk{display:flex;justify-content:space-between;align-items:baseline}
+.pct{font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
+.days span{height:32px;border-radius:9px;background:var(--neutral);display:grid;place-items:center;font-size:12px;color:var(--sub);transition:background 500ms var(--ease),color 500ms}
 .days span.on{background:var(--ink);color:#fff}
 .days span.today{box-shadow:inset 0 0 0 1.5px var(--ink)}
-.track{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
-.track i{display:block;height:100%;background:var(--red);border-radius:4px;transition:width var(--t-brand) var(--ease)}
-.replies{display:flex;flex-direction:column}
-.replies button{text-align:left;padding:14px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:15px;display:flex;justify-content:space-between;transition:color var(--t-hover)}
-.replies button:first-child{border-top:1px solid var(--line)}
-.replies button::after{content:"보내기";font-weight:500;font-size:13px;color:var(--sub)}
-.replies button:active{color:var(--sub)}
-.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
-.pulse{width:10px;height:10px;border-radius:50%;background:var(--ink);animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.25}}
-.toast{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:9px 16px;border-radius:999px;white-space:nowrap;z-index:6;animation:toast 1.8s var(--ease) both}
+.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);transition:width 800ms var(--ease)}
+.reply{display:flex;justify-content:space-between;align-items:center;width:100%;transition:color 200ms}
+.reply::after{content:"보내기";font-size:13px;color:var(--sub)}
+.reply:active{color:var(--sub)}
+.foot{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-top:16px}
+.foot a{color:var(--ink);font-weight:600;text-decoration:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ink);flex:none;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.2}}
+.toast{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:9px 16px;border-radius:999px;white-space:nowrap;z-index:6;animation:toast 1800ms var(--ease) both}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,8px)}12%,82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.skeleton{background:linear-gradient(90deg,var(--neutral),#fafafa,var(--neutral));background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:6px;height:18px;margin:10px 0}
+@keyframes sk{to{background-position:-200% 0}}
 
-/* ── 모바일: 한 폰씩, 베젤 없이 ── */
+/* ── 화면 전환: 누른 폰만 옆으로, 다른 폰은 살짝 겹쳐 바뀜 ── */
+::view-transition-old(dad),::view-transition-new(dad),::view-transition-old(kid),::view-transition-new(kid){animation-duration:380ms;animation-timing-function:var(--ease)}
+html[data-nav="dad-fwd"]::view-transition-old(dad){animation-name:outL}
+html[data-nav="dad-fwd"]::view-transition-new(dad){animation-name:inR}
+html[data-nav="dad-back"]::view-transition-old(dad){animation-name:outR}
+html[data-nav="dad-back"]::view-transition-new(dad){animation-name:inL}
+html[data-nav="kid-fwd"]::view-transition-old(kid){animation-name:outL}
+html[data-nav="kid-fwd"]::view-transition-new(kid){animation-name:inR}
+@keyframes inR{from{transform:translateX(24%);opacity:0}}
+@keyframes outL{to{transform:translateX(-12%);opacity:0}}
+@keyframes inL{from{transform:translateX(-24%);opacity:0}}
+@keyframes outR{to{transform:translateX(12%);opacity:0}}
+
+/* ── 모바일 ── */
 @media (max-width:900px){
-  .demo{height:auto;flex-wrap:wrap;padding-block:10px;gap:10px}
-  .demo .tag{display:none}
-  .demo .ctrl{margin-left:0;order:3;width:100%;overflow-x:auto}
-  .tabs{display:flex;margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:3px}
-  .tabs button{height:30px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--sub);transition:background var(--t-hover),color var(--t-hover)}
-  .tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
   body{overflow:auto}
-  .stage{height:auto;padding:0;display:block}
-  .device{display:none}
-  .device.active{display:block}
-  .device .who{display:none}
-  .phone{width:100%;height:calc(100dvh - 112px);min-height:620px}
-  .phone .bezel{display:none}
+  .demo{height:auto;flex-wrap:wrap;padding-block:10px;row-gap:8px}
+  .demo .note{display:none}
+  .tabs{display:flex;margin-left:auto;background:var(--neutral);border-radius:10px;padding:3px}
+  .tabs button{height:30px;padding:0 12px;border-radius:8px;font-size:13px;color:var(--sub);transition:background 200ms,color 200ms}
+  .tabs button[aria-selected="true"]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .ctrl{margin-left:-8px;order:3;width:calc(100% + 16px);overflow-x:auto}
+  .stage{height:auto;display:block}
+  .device{display:none}.device.active{display:block}
+  .device .who,.bezel{display:none}
+  .phone{width:100%;height:calc(100dvh - 104px);min-height:600px}
   .screen{position:relative;left:0;top:0;width:100%;height:100%;border-radius:0}
-  .view{padding-top:26px}
-  .banner{top:12px}
+  .view{padding-top:32px}.chat,.home{padding-top:28px}.push{top:12px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:1ms!important;transition-duration:1ms!important}}
 </style>
 </head>
 <body>
 <header class="demo">
   <div class="brand"><img src="logo.png" alt="">별일없재?</div>
-  <span class="tag">시연용 · 두 폰이 같은 상태를 공유합니다</span>
+  <span class="note">시연용 · 두 폰이 같은 상태를 공유해요</span>
   <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="false" data-tab="dad">아버지 폰</button>
-    <button role="tab" aria-selected="true" data-tab="kid">가족 폰</button>
+    <button role="tab" aria-selected="false" data-tab="dad">아버지</button>
+    <button role="tab" aria-selected="true" data-tab="kid">가족</button>
   </div>
   <div class="ctrl">
-    <button class="chipbtn" id="nextDay">다음 날 아침</button>
-    <button class="chipbtn" id="skipQuiet">소식 안 보고 이틀 지나기</button>
-    <button class="chipbtn" id="reset">처음부터</button>
+    <button id="nextDay">다음 날 아침으로</button>
+    <button id="skipQuiet">안 보고 이틀 보내기</button>
+    <button id="reset">처음부터</button>
   </div>
 </header>
 
 <main class="stage">
-  <section class="device" data-dev="dad" aria-label="아버지 폰">
-    <div class="who"><b>아버지 폰</b> · 부산</div>
-    <div class="phone"><img class="bezel" src="bezel.png" alt=""><div class="screen" id="dad"></div></div>
-  </section>
-  <section class="device active" data-dev="kid" aria-label="가족 폰">
-    <div class="who"><b>가족 폰</b> · 서울</div>
-    <div class="phone"><img class="bezel" src="bezel.png" alt=""><div class="screen" id="kid"></div></div>
-  </section>
+  <section class="device" data-dev="dad"><div class="who">아버지 · 부산</div><div class="phone"><img class="bezel" src="bezel.png" alt=""><div class="screen" id="dad"></div></div></section>
+  <section class="device active" data-dev="kid"><div class="who">가족 · 서울</div><div class="phone"><img class="bezel" src="bezel.png" alt=""><div class="screen" id="kid"></div></div></section>
 </main>
 
 <script>
-/* 예시 소식 (실제 기사 아님) */
-const NEWS={
-  '롯데':[['FA 내야수 영입, 오늘 협상 마무리 예정','스토브리그 소식 · 예시 문구'],['외국인 투수 재계약 발표 임박','스토브리그 소식 · 예시 문구'],['사직 리모델링 일정 공개','구단 소식 · 예시 문구'],['신인 드래프트 1순위, 첫 훈련 합류','스토브리그 소식 · 예시 문구']],
-  'NC':[['창원NC파크 겨울 정비 시작','구단 소식 · 예시 문구'],['주전 포수 연봉 계약 완료','스토브리그 소식 · 예시 문구'],['외국인 타자 재계약 협상 중','스토브리그 소식 · 예시 문구'],['유망주 캠프, 마산에서 첫 소집','구단 소식 · 예시 문구']]
-};
-const KEY='byeolil-demo-v1';
-const fresh=()=>({stage:'setup',dad:'아부지',kid:'지훈',team:'롯데',quiet:2,day:0,connectDay:null,lastOpen:null,opened:{},mood:{},msgs:[],dadView:null,kidToast:null,phone:''});
-let S; try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}
+/* 관심사: 키워드로 뉴스 검색 첫 결과를 위젯에 띄움 */
+const PRESETS=[{label:'롯데 자이언츠',q:'롯데 자이언츠',short:'롯데'},{label:'NC 다이노스',q:'NC 다이노스',short:'NC'},{label:'거제 바다낚시',q:'거제 낚시 물때',short:'거제 낚시'},{label:'트로트',q:'트로트 가수',short:'트로트'}];
+const SAMPLE={'롯데 자이언츠':['FA 내야수 영입, 오늘 협상 마무리 예정','외국인 투수 재계약 발표 임박'],'NC 다이노스':['창원NC파크 겨울 정비 시작','주전 포수 연봉 계약 완료'],'거제 낚시 물때':['이번 주말 거제 물때, 사리 앞두고 조황 기대','남해안 겨울 감성돔 시즌 시작'],'트로트 가수':['연말 트로트 콘서트 부산 공연 확정','주말 가요 프로그램 출연진 공개']};
+const KEY='byeolil-demo-v2';
+const fresh=()=>({stage:'setup',dad:'아부지',kid:'지훈',interest:PRESETS[0],quiet:2,phone:'',day:0,connectDay:null,lastOpen:null,opened:{},mood:{},msgs:[],dadView:null});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
-const $=(sel,root=document)=>root.querySelector(sel);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const WD=['월','화','수','목','금','토','일'];
-const BASE=new Date(2026,10,28); // 시연 기준일 (금)
-const dateOf=d=>{const t=new Date(BASE);t.setDate(t.getDate()+d);return t;};
-const fmt=d=>{const t=dateOf(d);return `${t.getMonth()+1}월 ${t.getDate()}일 ${['일','월','화','수','목','금','토'][t.getDay()]}요일`;};
-const news=d=>{const L=NEWS[S.team];return L[d%L.length];};
-const quietDays=()=>S.lastOpen==null?(S.connectDay==null?0:S.day-S.connectDay+ (S.opened[S.day]?0:0)):S.day-S.lastOpen;
-const ui={dadAnim:true,kidAnim:true,banner:null};
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BASE=new Date(2026,10,28);
+const dOf=d=>{const t=new Date(BASE);t.setDate(t.getDate()+d);return t;};
+const fmt=d=>{const t=dOf(d);return `${t.getMonth()+1}월 ${t.getDate()}일 ${'일월화수목금토'[t.getDay()]}요일`;};
+const ago=iso=>{if(!iso)return '';const m=Math.round((Date.now()-new Date(iso))/60000);if(m<60)return `${Math.max(m,1)}분 전`;const h=Math.round(m/60);if(h<24)return `${h}시간 전`;return `${Math.round(h/24)}일 전`;};
+const hangulJosa=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b;};
+const kidN=()=>S.kid+hangulJosa(S.kid,'이','');
+
+/* 뉴스 */
+const NEWS={q:null,items:[],source:'',loading:false};
+async function loadNews(){
+  const q=S.interest.q;if(NEWS.q===q&&NEWS.items.length)return;
+  NEWS.q=q;NEWS.loading=true;NEWS.items=[];renderDad(false);
+  try{const r=await fetch(`/api/news?q=${encodeURIComponent(q)}`);const j=await r.json();if(!r.ok||!j.items?.length)throw 0;NEWS.items=j.items;NEWS.source=j.source;}
+  catch(e){NEWS.items=(SAMPLE[q]||['오늘의 소식을 불러오지 못했어요']).map(t=>({title:t,link:'',press:'예시 문구',date:null}));NEWS.source='sample';}
+  NEWS.loading=false;renderDad(false);
+}
+const todayNews=()=>NEWS.items.length?NEWS.items[S.day%NEWS.items.length]:null;
+const quietDays=()=>S.lastOpen==null?(S.connectDay==null?0:S.day-S.connectDay):S.day-S.lastOpen;
+
+/* 화면 전환: View Transitions가 있으면 누른 폰만 슬라이드 */
+function nav(dir,fn){
+  const run=()=>{fn();};
+  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches){run();return;}
+  document.documentElement.dataset.nav=dir||'';
+  const t=document.startViewTransition(run);
+  t.finished.finally(()=>{delete document.documentElement.dataset.nav;});
+}
 
 /* ───────── 아버지 폰 ───────── */
-function dadView(){
-  if(S.stage==='setup') return 'empty';
-  if(S.stage==='invited') return S.dadView||'chat';
-  return S.dadView||'home';
-}
+let pushMsg=null,pushTimer=null;
+function dadView(){if(S.stage==='setup')return 'idle';if(S.stage==='invited')return S.dadView||'chat';return S.dadView||'home';}
 function renderDad(){
-  const el=$('#dad'),v=dadView(),k=S.kid;
-  let h='';
-  if(v==='empty'){
+  const el=$('#dad'),v=dadView(),k=kidN(),n=todayNews();let h='';
+  if(v==='idle'){
     h=`<div class="view home"><div class="clock"><div class="t">7:42</div><div class="d">${fmt(S.day)}</div></div><div class="apps">${'<i></i>'.repeat(12)}</div></div>`;
   }else if(v==='chat'){
-    const mine=S.msgs.filter(m=>m.from==='kid');
-    h=`<div class="view chat"><div class="bar">${esc(k)}이</div><div class="from">${esc(k)}이</div>
-      <div class="bubble">${esc(S.dad)} 이거 한번 눌러 보이소. 매일 ${esc(S.team)} 소식 온다</div>
-      <button class="lk" id="openLink"><div class="top"><img src="logo.png" alt=""><div><b>${esc(S.dad)}, 별일없재?</b><span class="muted">매일 아침 야구 한 줄</span></div></div><div class="bot">눌러서 받기 →</div></button></div>`;
-  }else if(v==='consent'){
-    h=`<div class="view ${ui.dadAnim?'enter':''}"><span class="eyebrow">INVITE</span>
-      <h1 style="margin:8px 0 22px"><span class="hl">${esc(k)}이</span>가<br>야구 소식 같이 보자 카네예</h1>
-      <div class="promise"><div>매일 아침 ${esc(S.team)} 소식 한 줄이 옵니다</div><div>열어 보시면 ${esc(k)}이한테 "별일없으심"만 갑니다</div><div>위치나 다른 정보는 안 갑니다</div></div>
-      <div class="grow"></div><button class="btn red" id="accept">받을게</button><button class="link" id="later">다음에 할게</button></div>`;
-  }else if(v==='perm'){
-    h=`<div class="view"><h1>아침마다<br>야구 소식 보내드릴게예</h1></div>
-      <div class="dim"><div class="dialog"><div class="in"><b>'별일없재?'에서 알림을<br>보내려고 합니다</b><span class="muted">매일 아침 한 번, ${esc(S.team)} 소식만 보내드려요.</span></div><div class="row"><button id="denyPerm">허용 안 함</button><button id="allowPerm">허용</button></div></div></div>`;
+    const mine=S.msgs.filter(m=>m.from==='kid').slice(-2);
+    h=`<div class="view chat"><div class="head">${esc(k)}</div><div class="from">${esc(k)}</div>
+      <div class="bubble">${esc(S.dad)} 이거 한번 눌러 보이소. 매일 ${esc(S.interest.short)} 소식 온다</div>
+      <button class="card" id="openLink"><div class="t"><img src="logo.png" alt=""><div><b>${esc(S.dad)}, 별일없재?</b><span class="small">매일 아침 소식 한 줄</span></div></div><div class="b">눌러서 받기</div></button></div>`;
+  }else if(v==='consent'||v==='perm'){
+    h=`<div class="view"><h1 class="title">${esc(k)}가<br>${esc(S.interest.short)} 소식 같이 보자 카네예</h1>
+      <p class="desc">받기 전에 이것만 알아 두이소.</p>
+      <div class="list check-list sec"><div>매일 아침 ${esc(S.interest.short)} 소식 한 줄이 옵니다</div><div>열어 보시면 ${esc(k)}한테 "별일없으심"만 갑니다</div><div>위치나 다른 정보는 안 갑니다</div></div>
+      <div class="fill"></div><button class="btn red" id="accept">받을게</button><button class="textbtn" id="later">다음에 할게</button></div>
+      ${v==='perm'?`<div class="sheet" id="sheet"><div class="dialog"><div class="in"><b>'별일없재?'에서 알림을<br>보내려고 합니다</b><span class="small">매일 아침 한 번, 소식만 보내드려요.</span></div><div class="row"><button id="deny">허용 안 함</button><button id="allow">허용</button></div></div></div>`:''}`;
   }else if(v==='home'){
-    const [n]=news(S.day),done=!!S.opened[S.day];
+    const seen=!!S.opened[S.day];
     h=`<div class="view home"><div class="clock"><div class="t">7:42</div><div class="d">${fmt(S.day)}</div></div>
-      <button class="widget ${done?'done':''}" id="openNews"><div class="w1"><span><img src="logo.png" alt="">오늘의 ${esc(S.team)}</span><span>${dateOf(S.day).getMonth()+1}.${dateOf(S.day).getDate()}</span></div><div class="w2">${esc(n)}</div><div class="w3"><span>${done?'오늘 소식 봤어요':'오늘 소식 왔어요'}</span><span class="go">${done?'다시 보기':'보러 가기'}</span></div></button>
+      <button class="widget ${seen?'seen':''}" id="openNews"><div class="top"><span><img src="logo.png" alt="">오늘의 ${esc(S.interest.short)}</span><span>${n?esc(n.press||''):''}</span></div>
+      ${NEWS.loading||!n?'<div class="skeleton"></div><div class="skeleton" style="width:60%"></div>':`<div class="hl">${esc(n.title)}</div>`}
+      <div class="bot"><span>${seen?'오늘 소식 봤어요':(n&&n.date?ago(n.date):'오늘 소식 왔어요')}</span><span class="go">${seen?'다시 보기':'보러 가기'}</span></div></button>
       <div class="apps">${'<i></i>'.repeat(8)}</div></div>`;
   }else if(v==='news'){
-    const [n,sub]=news(S.day),m=S.mood[S.day];
-    h=`<div class="view ${ui.dadAnim?'enter':''}"><button class="back" id="backHome">← 홈</button><span class="eyebrow">TODAY · ${esc(S.team)}</span>
-      <div class="newsH">${esc(n)}</div><p class="muted">${esc(sub)}</p><div class="hr"></div>
-      <h2>이 소식, 기분이 어떻노?</h2><div class="moods" style="margin-top:12px" role="group" aria-label="기분">${['😡','😞','😐','🙂','😍'].map(e=>`<button data-mood="${e}" aria-pressed="${m===e}">${e}</button>`).join('')}</div>
-      <p class="muted" style="margin-top:12px">안 눌러도 괜찮아요. 소식을 본 것만으로 ${esc(k)}이한테 "별일없으심"이 갑니다.</p>
-      <div class="grow"></div><button class="btn" id="sendMood" ${m?'':'disabled'}>${esc(k)}이한테 기분 보내기</button></div>`;
+    const m=S.mood[S.day];
+    h=`<div class="view"><button class="back" id="toHome">‹ 홈</button>
+      <span class="small">오늘의 ${esc(S.interest.short)}</span>
+      <h1 class="title" style="margin-top:6px">${esc(n?n.title:'')}</h1>
+      <div class="meta">${esc(n?.press||'')}${n?.date?' · '+ago(n.date):''}${NEWS.source==='sample'?' · 예시 문구':''}</div>
+      ${n&&n.link?`<a class="article" href="${esc(n.link)}" target="_blank" rel="noopener">기사 전체 보기<span>›</span></a>`:''}
+      <div class="sec"><p class="sec-t">이 소식, 기분이 어떻노?</p><div class="moods">${['😡','😞','😐','🙂','😍'].map(e=>`<button data-mood="${e}" aria-pressed="${m===e}" aria-label="${e}">${e}</button>`).join('')}</div>
+      <p class="small" style="margin-top:12px">안 눌러도 괜찮아요. 소식을 본 것만으로 ${esc(k)}한테 "별일없으심"이 갑니다.</p></div>
+      <div class="fill"></div><button class="btn" id="sendMood" ${m?'':'disabled'}>${esc(k)}한테 기분 보내기</button></div>`;
   }else if(v==='sent'){
-    h=`<div class="view sent enter"><img src="logo.png" alt="" style="width:110px;height:110px"><h1>보냈심더</h1><p class="body">${esc(k)}이가 오늘도 안심합니다.</p><div class="grow" style="flex:0 0 40px"></div><button class="btn" id="backHome2" style="width:100%">홈으로</button></div>`;
+    h=`<div class="view center"><img src="logo.png" alt="" style="width:96px;height:96px"><h1 class="title" style="margin-top:20px">보냈심더</h1><p class="desc">${esc(k)}가 오늘도 안심합니다.</p><div style="height:40px"></div><button class="btn" id="toHome2" style="width:100%">홈으로</button></div>`;
   }
   el.innerHTML=h;
-  if(ui.banner&&(v==='home'||v==='empty')){const b=document.createElement('button');b.className='banner';b.innerHTML=`<img src="logo.png" alt=""><div><b>${esc(ui.banner.title)}</b><span>${esc(ui.banner.text)}</span></div>`;b.onclick=()=>{ui.banner=null;if(S.stage==='connected'){go('news');}else renderDad();};el.appendChild(b);clearTimeout(ui.bt);ui.bt=setTimeout(()=>{b.classList.add('out');setTimeout(()=>{if(ui.banner){ui.banner=null;}b.remove();},560);},3600);}
-  ui.dadAnim=false;
+  if(pushMsg&&(v==='home'||v==='idle'||v==='chat')){
+    const p=document.createElement('button');p.className='push';p.innerHTML=`<img src="logo.png" alt=""><div><b>${esc(pushMsg.t)}</b><span>${esc(pushMsg.m)}</span></div>`;
+    p.onclick=()=>{pushMsg=null;if(S.stage==='connected')goDad('news','dad-fwd');else p.remove();};
+    el.appendChild(p);requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('show')));
+    clearTimeout(pushTimer);pushTimer=setTimeout(()=>{p.classList.remove('show');pushMsg=null;},3800);
+  }
+  if(v==='perm'){const sh=$('#sheet',el);requestAnimationFrame(()=>requestAnimationFrame(()=>sh&&sh.classList.add('show')));}
   bindDad();
 }
-function go(v){S.dadView=v;ui.dadAnim=true;if(v==='news'&&S.stage==='connected'){if(!S.opened[S.day]){S.opened[S.day]=true;S.lastOpen=S.day;ui.kidAnim=true;}}save();renderAll();}
+function goDad(v,dir){nav(dir,()=>{S.dadView=v;if(v==='news'&&S.stage==='connected'&&!S.opened[S.day]){S.opened[S.day]=true;S.lastOpen=S.day;}save();renderDad();renderKid();});}
 function bindDad(){
   const on=(id,f)=>{const n=document.getElementById(id);if(n)n.onclick=f;};
-  on('openLink',()=>go('consent'));
-  on('later',()=>go('chat'));
-  on('accept',()=>go('perm'));
-  on('denyPerm',()=>connect());
-  on('allowPerm',()=>connect());
-  on('openNews',()=>go('news'));
-  on('backHome',()=>go('home'));on('backHome2',()=>go('home'));
-  $('#dad').querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{S.mood[S.day]=b.dataset.mood;save();renderDad();renderKid();});
-  on('sendMood',()=>{ui.kidAnim=true;go('sent');});
+  on('openLink',()=>goDad('consent','dad-fwd'));
+  on('later',()=>goDad('chat','dad-back'));
+  on('accept',()=>{S.dadView='perm';save();renderDad();});
+  const close=()=>{const sh=$('#sheet');if(sh)sh.classList.remove('show');setTimeout(connect,240);};
+  on('deny',close);on('allow',close);
+  on('openNews',()=>goDad('news','dad-fwd'));
+  on('toHome',()=>goDad('home','dad-back'));on('toHome2',()=>goDad('home','dad-back'));
+  $('#dad').querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{S.mood[S.day]=b.dataset.mood;save();$('#dad').querySelectorAll('[data-mood]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#sendMood').disabled=false;renderKid();});
+  on('sendMood',()=>goDad('sent','dad-fwd'));
 }
-function connect(){S.stage='connected';S.connectDay=S.day;S.dadView='home';ui.kidAnim=true;ui.banner={title:'별일없재?',text:`${S.dad}, 오늘 ${S.team} 소식 왔심더`};save();renderAll();}
+function connect(){nav('dad-fwd',()=>{S.stage='connected';S.connectDay=S.day;S.dadView='home';save();pushMsg={t:'별일없재?',m:`${S.dad}, 오늘 ${S.interest.short} 소식 왔심더`};renderDad();renderKid();});loadNews();}
 
 /* ───────── 가족 폰 ───────── */
+let kidToast=null;
 function renderKid(){
-  const el=$('#kid');let h='';const A=ui.kidAnim?'enter':'';
+  const el=$('#kid');let h='';
   if(S.stage==='setup'){
-    h=`<div class="view ${A}"><span class="eyebrow">INVITE</span><h1 style="margin:8px 0 6px">아부지를 초대해 볼까요?</h1><p class="body">아부지가 링크를 열고 "받을게"를 누르면 연결돼요.</p>
-      <div class="hr"></div>
-      <div class="field"><label for="dadName">부르는 이름</label><input id="dadName" value="${esc(S.dad)}" maxlength="8"></div>
-      <div class="field" style="margin-top:10px"><label for="dadPhone">아부지 전화번호 (선택 · 전화하기 버튼용)</label><input id="dadPhone" type="tel" inputmode="tel" placeholder="010-0000-0000" value="${esc(S.phone)}" maxlength="13"></div>
-      <div class="label">아부지 응원팀</div><div class="seg" data-key="team">${['롯데','NC'].map(t=>`<button aria-pressed="${S.team===t}" data-v="${t}">${t}</button>`).join('')}</div>
-      <div class="label">며칠 조용하시면 알려드릴까요?</div><div class="seg" data-key="quiet">${[[1,'하루'],[2,'이틀'],[3,'사흘']].map(([v,t])=>`<button aria-pressed="${S.quiet===v}" data-v="${v}">${t}</button>`).join('')}</div>
-      <p class="muted" style="margin-top:14px">전화번호는 이 폰에만 저장되고 어디에도 보내지 않아요. 위치는 받지 않아요.</p>
-      <div class="grow" style="min-height:20px"></div><button class="btn red" id="sendInvite">초대 링크 보내기</button></div>`;
+    const custom=!PRESETS.some(p=>p.q===S.interest.q);
+    h=`<div class="view"><h1 class="title">아부지를 초대해 볼까요?</h1><p class="desc">아부지가 매일 들여다보는 걸로 안부를 대신해요.</p>
+      <div class="sec"><label class="flabel" for="dadName">부르는 이름</label><input class="input" id="dadName" value="${esc(S.dad)}" maxlength="8"></div>
+      <div class="sec"><p class="flabel">아부지가 매일 보는 것</p><div class="chips" id="interest">${PRESETS.map(p=>`<button aria-pressed="${S.interest.q===p.q}" data-q="${esc(p.q)}">${esc(p.label)}</button>`).join('')}</div>
+        <input class="input" id="customQ" style="margin-top:8px" placeholder="직접 입력 (예: 지리산 날씨)" value="${custom?esc(S.interest.q):''}" maxlength="20"></div>
+      <div class="sec"><p class="flabel">며칠 조용하시면 알려드릴까요?</p><div class="chips" id="quiet">${[[1,'하루'],[2,'이틀'],[3,'사흘']].map(([v,t])=>`<button aria-pressed="${S.quiet===v}" data-v="${v}">${t}</button>`).join('')}</div></div>
+      <div class="sec"><label class="flabel" for="dadPhone">아부지 전화번호 <span class="small">(선택)</span></label><input class="input" id="dadPhone" type="tel" inputmode="tel" placeholder="010-0000-0000" value="${esc(S.phone)}" maxlength="13"><p class="small" style="margin-top:8px">전화하기 버튼에만 쓰고, 이 폰에만 저장돼요.</p></div>
+      <div class="fill"></div><button class="btn red" id="invite">초대 링크 보내기</button></div>`;
   }else if(S.stage==='invited'){
-    h=`<div class="view ${A}"><span class="eyebrow">WAITING</span><h1 style="margin:8px 0 10px">${esc(S.dad)}께<br>링크를 보냈어요</h1>
-      <div style="display:flex;align-items:center;gap:10px" class="body"><span class="pulse"></span>링크를 열고 "받을게"를 누르시면 연결돼요</div>
-      <div class="hr"></div><p class="muted">시연: 왼쪽 아버지 폰에서 링크를 눌러 보세요.</p></div>`;
+    h=`<div class="view"><h1 class="title">${esc(S.dad)}께<br>링크를 보냈어요</h1>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:12px" class="desc"><span class="dot"></span>열고 "받을게"를 누르시면 연결돼요</div>
+      <div class="rule"></div><p class="small">시연: 아버지 폰에서 링크를 눌러 보세요.</p></div>`;
   }else{
-    const opened=!!S.opened[S.day],q=quietDays(),m=S.mood[S.day];
+    const seen=!!S.opened[S.day],q=quietDays(),m=S.mood[S.day],num=(S.phone||'').replace(/\D/g,'');
     let st;
-    if(opened) st=`<div class="status ok"><div class="s1">오늘 · ${fmt(S.day)}</div><div class="s2">별일없으심 <svg class="check" viewBox="0 0 28 28" fill="none"><path d="M6 14.5l5.2 5.2L22 8.8" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="s3">${esc(S.team)} 소식 보심${m?` · 기분 ${m}`:''}</div></div>`;
-    else if(q>=S.quiet) st=`<div class="status alert"><div class="s1">오늘 · ${fmt(S.day)}</div><div class="s2">${q===1?'하루':q===2?'이틀':q+'일'}째 조용하시네요</div><div class="s3" style="color:var(--body)">평소엔 매일 소식을 보셨는데요. 전화 한 통 어떠세요?</div>${callBtn()}</div>`;
-    else st=`<div class="status wait"><div class="s1">오늘 · ${fmt(S.day)}</div><div class="s2" style="font-size:21px">아직 오늘 소식은 안 보셨어요</div><div class="s3" style="color:var(--body)">보통 아침에 보세요. 보시면 바로 알려드릴게요.</div></div>`;
-    const start=Math.max(S.connectDay??0,S.day-6),cells=[];let cnt=0,tot=0;
-    for(let i=0;i<7;i++){const d=S.day-6+i;const has=d>=start;const on=has&&!!S.opened[d];if(has){tot++;if(on)cnt++;}cells.push(`<span class="${on?'on':''} ${d===S.day?'today':''}">${WD[(dateOf(d).getDay()+6)%7]}</span>`);}
+    if(seen) st=`<div class="status ok"><div class="k">${fmt(S.day)}</div><div class="v">별일없으심<svg class="tick" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="s">${esc(S.interest.short)} 소식 보심${m?' · 기분 '+m:''}</div></div>`;
+    else if(q>=S.quiet) st=`<div class="status alert"><div class="k">${fmt(S.day)}</div><div class="v">${['','하루','이틀','사흘'][q]||q+'일'}째 조용하시네요</div><div class="s">평소엔 매일 보셨는데요. 전화 한 통 어떠세요?</div>
+      ${num.length>=9?`<a class="btn red" style="margin-top:16px" href="tel:${num}">${esc(S.dad)}께 전화하기</a>`:`<div class="callbox"><input class="input" id="phoneIn" type="tel" inputmode="tel" placeholder="아부지 번호"><button class="btn" id="savePhone">저장</button></div>`}</div>`;
+    else st=`<div class="status wait"><div class="k">${fmt(S.day)}</div><div class="v" style="font-size:20px">아직 오늘 소식은 안 보셨어요</div><div class="s">보시면 바로 알려드릴게요.</div></div>`;
+    const start=S.connectDay??0;let cnt=0,tot=0;const cells=[];
+    for(let i=0;i<7;i++){const d=S.day-6+i,has=d>=start,on=has&&!!S.opened[d];if(has){tot++;if(on)cnt++;}cells.push(`<span class="${on?'on':''} ${d===S.day?'today':''}">${'일월화수목금토'[dOf(d).getDay()]}</span>`);}
     const pct=tot?Math.round(cnt/tot*100):0;
-    h=`<div class="view ${A}"><p class="greet">${esc(S.kid)}님,<br>오늘 ${esc(S.dad)}는요</p><div style="height:14px"></div>${st}
-      <div class="hr"></div><div class="weekhead"><b>최근 7일</b><span class="muted">소식 본 날 <span class="pct">${pct}%</span></span></div>
-      <div class="days">${cells.join('')}</div><div class="track"><i style="width:${pct}%"></i></div>
-      <div class="hr"></div><h2 style="margin-bottom:10px">답장 한마디</h2>
-      <div class="replies">${['밥은 뭇나?','마, 내도 기분 좋네','주말에 전화할게요'].map(t=>`<button data-reply="${t}">${t}</button>`).join('')}</div>
-      <div class="hr"></div><div class="meta"><span>응원팀 ${esc(S.team)} · ${['','하루','이틀','사흘'][S.quiet]} 조용하면 알림</span>${(S.phone||'').replace(/[^0-9]/g,'').length>=9?`<a href="tel:${S.phone.replace(/[^0-9]/g,'')}" style="color:var(--ink);font-weight:700;text-decoration:none">전화하기</a>`:''}</div></div>`;
+    h=`<div class="view"><h1 class="title">${esc(S.kid)}님,<br>오늘 ${esc(S.dad)}는요</h1>${st}
+      <div class="sec"><div class="wk"><p class="sec-t" style="margin:0">최근 7일</p><span class="small">소식 본 날 <span class="pct">${pct}%</span></span></div><div class="days">${cells.join('')}</div><div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div class="sec"><p class="sec-t">답장 한마디</p><div class="list">${['밥은 뭇나?','마, 내도 기분 좋네','주말에 전화할게요'].map(t=>`<button class="reply" data-reply="${t}">${t}</button>`).join('')}</div></div>
+      <div class="foot"><span>${esc(S.interest.label||S.interest.q)} · ${['','하루','이틀','사흘'][S.quiet]} 조용하면 알림</span>${num.length>=9?`<a href="tel:${num}">전화하기</a>`:''}</div></div>`;
   }
   el.innerHTML=h;
-  if(S.kidToast){const t=document.createElement('div');t.className='toast';t.textContent=S.kidToast;el.appendChild(t);S.kidToast=null;setTimeout(()=>t.remove(),1900);}
-  ui.kidAnim=false;
+  if(kidToast){const t=document.createElement('div');t.className='toast';t.textContent=kidToast;el.appendChild(t);kidToast=null;setTimeout(()=>t.remove(),1900);}
   bindKid();
 }
-function callBtn(){const n=(S.phone||'').replace(/[^0-9]/g,'');if(n.length>=9)return `<a class="btn red call" id="callDad" href="tel:${n}">${esc(S.dad)}께 전화하기</a><p class="muted" style="margin-top:8px">${esc(S.phone)}</p>`;return `<div class="call" style="display:flex;gap:8px"><input id="phoneInline" type="tel" inputmode="tel" placeholder="아부지 번호 입력" style="flex:1;min-width:0;height:52px;border:1px solid var(--line);border-radius:13px;padding:0 14px;font:inherit;font-size:15px"><button class="btn" id="addPhone" style="padding:0 16px">저장</button></div>`;}
 function bindKid(){
   const el=$('#kid');
-  const n=$('#dadName',el);if(n)n.oninput=e=>{S.dad=e.target.value.trim()||'아부지';save();};
-  el.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=g.dataset.key;S[k]=k==='quiet'?+b.dataset.v:b.dataset.v;save();renderKid();});
-  const si=$('#sendInvite',el);if(si)si.onclick=()=>{S.stage='invited';S.dadView='chat';ui.kidAnim=true;ui.dadAnim=true;save();renderAll();switchTabIfMobile('dad');};
-  el.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{S.msgs.push({from:'kid',text:b.dataset.reply,day:S.day});S.kidToast='보냈어요';ui.banner={title:`${S.kid}이`,text:b.dataset.reply};save();renderAll();});
-  const c=$('#callDad',el);if(c)c.onclick=()=>{S.kidToast=matchMedia('(pointer:coarse)').matches?'전화를 연결해요':'폰에서 누르면 바로 전화가 걸려요';};
-  const ph=$('#dadPhone',el);if(ph)ph.oninput=e=>{S.phone=e.target.value.replace(/[^0-9-]/g,'');save();};
-  const ap=$('#addPhone',el);if(ap)ap.onclick=()=>{const v=($('#phoneInline',el).value||'').replace(/[^0-9-]/g,'');if(v.replace(/-/g,'').length<9){S.kidToast='번호를 다시 확인해 주세요';renderKid();return;}S.phone=v;save();renderKid();};
+  const dn=$('#dadName',el);if(dn)dn.oninput=e=>{S.dad=e.target.value.trim()||'아부지';save();};
+  const it=$('#interest',el);if(it)it.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;S.interest=PRESETS.find(p=>p.q===b.dataset.q);save();it.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#customQ',el).value='';};
+  const cq=$('#customQ',el);if(cq)cq.oninput=e=>{const v=e.target.value.trim();if(v){S.interest={label:v,q:v,short:v.split(' ')[0]};$('#interest',el).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));}save();};
+  const qt=$('#quiet',el);if(qt)qt.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.quiet=+b.dataset.v;save();qt.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
+  const ph=$('#dadPhone',el);if(ph)ph.oninput=e=>{S.phone=e.target.value.replace(/[^\d-]/g,'');save();};
+  const inv=$('#invite',el);if(inv)inv.onclick=()=>{nav('kid-fwd',()=>{S.stage='invited';S.dadView='chat';save();renderKid();renderDad();});NEWS.q=null;loadNews();showTab('dad');};
+  el.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{S.msgs.push({from:'kid',text:b.dataset.reply,day:S.day});save();kidToast='보냈어요';pushMsg={t:kidN(),m:b.dataset.reply};renderKid();renderDad();});
+  const sp=$('#savePhone',el);if(sp)sp.onclick=()=>{const v=($('#phoneIn',el).value||'').replace(/[^\d-]/g,'');if(v.replace(/-/g,'').length<9){kidToast='번호를 다시 확인해 주세요';renderKid();return;}S.phone=v;save();renderKid();};
 }
 
-/* ───────── 데모 컨트롤 ───────── */
-function renderAll(){renderDad();renderKid();}
-$('#nextDay').onclick=()=>{S.day++;if(S.stage==='connected'){S.dadView='home';ui.banner={title:'별일없재?',text:`${S.dad}, 오늘 ${S.team} 소식 왔심더`};}ui.kidAnim=true;save();renderAll();};
-$('#skipQuiet').onclick=()=>{if(S.stage!=='connected'){S.kidToast='먼저 아부지와 연결해 주세요';renderKid();return;}S.day+=S.quiet;S.dadView='home';ui.kidAnim=true;save();renderAll();switchTabIfMobile('kid');};
-$('#reset').onclick=()=>{S=fresh();ui.banner=null;ui.kidAnim=ui.dadAnim=true;save();renderAll();switchTabIfMobile('kid');};
-function switchTabIfMobile(t){if(!matchMedia('(max-width:900px)').matches)return;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('.device').forEach(d=>d.classList.toggle('active',d.dataset.dev===t));}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchTabIfMobile(b.dataset.tab));
-function fit(){const mob=matchMedia('(max-width:900px)').matches;const s=mob?1:Math.min(1,(innerHeight-64-70)/731);document.querySelectorAll('.phone').forEach(p=>p.style.zoom=mob?'':s);}
+/* ───────── 시연 컨트롤 ───────── */
+$('#nextDay').onclick=()=>{nav('',()=>{S.day++;if(S.stage==='connected'){S.dadView='home';pushMsg={t:'별일없재?',m:`${S.dad}, 오늘 ${S.interest.short} 소식 왔심더`};}save();renderDad();renderKid();});};
+$('#skipQuiet').onclick=()=>{if(S.stage!=='connected'){kidToast='먼저 아부지와 연결해 주세요';renderKid();return;}nav('',()=>{S.day+=S.quiet;S.dadView='home';save();renderDad();renderKid();});showTab('kid');};
+$('#reset').onclick=()=>{nav('',()=>{S=fresh();pushMsg=null;save();renderDad();renderKid();});showTab('kid');};
+function showTab(t){if(!matchMedia('(max-width:900px)').matches)return;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('.device').forEach(d=>d.classList.toggle('active',d.dataset.dev===t));}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function fit(){const mob=matchMedia('(max-width:900px)').matches,s=mob?1:Math.min(1,(innerHeight-60-64)/731);document.querySelectorAll('.phone').forEach(p=>p.style.zoom=mob?'':s);}
 addEventListener('resize',fit);fit();
-renderAll();
+renderDad();renderKid();
+if(S.stage!=='setup')loadNews();
 </script>
 </body>
 </html>
