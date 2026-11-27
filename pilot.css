@@ -176,3 +176,10 @@ html[data-nav="back"]::view-transition-new(app){animation-name:inL}
 .mood button[aria-pressed="true"]{background:#fff;color:var(--red);box-shadow:var(--lift);border-color:var(--red)}
 .note{background:#fff;box-shadow:var(--lift);border:1px solid #F1F2F4}
 .pill.pink{background:#fff;box-shadow:var(--lift)}
+/* 홈 화면 추가 단계 */
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.steps li{display:flex;align-items:center;gap:14px;font-size:15px;color:var(--body);line-height:1.5}
+.steps li b{color:var(--ink)}
+.steps .si{width:44px;height:44px;flex:none;border-radius:12px;background:#fff;border:1px solid #F1F2F4;box-shadow:var(--lift);display:flex;align-items:center;justify-content:center;color:#2f6fdb}
+.steps .si svg{width:22px;height:22px}
+.steps .si img{width:30px;height:30px;border-radius:8px}

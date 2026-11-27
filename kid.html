@@ -18,7 +18,7 @@
   <main id="app" aria-live="polite"><div class="skel" style="margin-top:40px;width:60%"></div><div class="skel"></div></main>
 </div>
 <script type="module">
-import { api, keys, enablePush, pushOn, pushSupported, isIOS, standalone, registerSW, hm, clock, ago, dayWord, esc, toast, swap, track, fromTag } from '/pilot.js';
+import { api, keys, enablePush, pushOn, pushSupported, isIOS, standalone, registerSW, hm, clock, ago, dayWord, esc, toast, swap, track, fromTag, a2hsHTML, bindA2hs } from '/pilot.js';
 import { ICON, moodIcon, MOOD_LABEL } from '/icons.js';
 
 const STORE = 'byeolil-kid';
@@ -99,11 +99,12 @@ async function copy(t) { try { await navigator.clipboard.writeText(t); toast('�
 
 function pushBlock() {
   if (pushOn()) return `<p class="lead">켜져 있어요. 아버지가 소식을 보시거나, 조용한 날이 이어지면 알려 드려요.</p>`;
-  if (!pushSupported && isIOS && !standalone) return `<p class="lead">아이폰은 공유 버튼 → '홈 화면에 추가'로 연 뒤에 알림을 켤 수 있어요.</p>`;
+  if (!pushSupported && isIOS && !standalone) return `<p class="lead">아이폰은 홈 화면에 추가한 뒤에 알림을 켤 수 있어요.</p>${a2hsHTML(false)}`;
   if (!pushSupported) return `<p class="lead">이 브라우저는 알림을 못 받아요. 화면을 열면 바로 확인돼요.</p>`;
   return `<p class="lead" style="margin-bottom:12px">아버지가 소식을 보시면 알림으로 알려 드려요.</p><button class="btn ghost" id="push">알림 켜기</button>`;
 }
 function bindPush() {
+  bindA2hs(app);
   const b = app.querySelector('#push'); if (!b) return;
   b.onclick = async () => { b.disabled = true; try { await enablePush(k.p, k.k); toast('알림을 켰어요'); lastSig = ''; render(); } catch (e) { b.disabled = false; toast(e.message); } };
 }

@@ -77,3 +77,25 @@ export function track(page, id) {
   const body = JSON.stringify({ page, from: fromTag(), vid, id });
   try { navigator.sendBeacon ? navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' })) : fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }); } catch {}
 }
+
+// 아이폰 홈 화면 추가 안내 (웹페이지가 대신 눌러 줄 수 없어서 단계로 안내)
+export const inApp = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp/i.test(navigator.userAgent);
+const isKakao = /KAKAOTALK/i.test(navigator.userAgent);
+const SVGA = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+const SHARE_SVG = `<svg ${SVGA}><path d="M12 14V3M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>`;
+const ADD_SVG = `<svg ${SVGA}><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
+export function a2hsHTML(dad) {
+  if (inApp) return `<p class="lead">${dad ? '카톡 같은 앱 안에서는 홈 화면에 못 넣습니더. Safari로 열어 주이소.' : '앱 안 브라우저에서는 홈 화면에 추가할 수 없어요. Safari로 열어 주세요.'}</p>
+    <div class="stack">${isKakao ? `<a class="btn" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">Safari로 열기</a>` : ''}<button class="btn ghost" data-copy>주소 복사</button></div>
+    <p class="muted" style="margin-top:8px">${dad ? '복사한 주소를 Safari 주소창에 붙여 넣으이소.' : '복사한 주소를 Safari 주소창에 붙여 넣으세요.'}</p>`;
+  return `<ol class="steps">
+    <li><span class="si">${SHARE_SVG}</span><span>${dad ? 'Safari 화면 아래 <b>공유 버튼</b>을 누르이소' : 'Safari 아래의 <b>공유 버튼</b>을 눌러요'}</span></li>
+    <li><span class="si">${ADD_SVG}</span><span>${dad ? '밑으로 내려서 <b>홈 화면에 추가</b> → <b>추가</b>' : '목록을 내려 <b>홈 화면에 추가</b> → <b>추가</b>'}</span></li>
+    <li><span class="si"><img src="/icon-192.png" alt=""></span><span>${dad ? '홈 화면에 생긴 <b>별일없제</b> 아이콘으로 여시면 됩니더' : '홈 화면의 <b>별일없제</b> 아이콘으로 열고 알림을 켜요'}</span></li>
+  </ol>`;
+}
+export function bindA2hs(root) {
+  root.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(location.href); toast('주소를 복사했어요'); } catch { toast('주소창을 길게 눌러 복사해 주세요'); }
+  });
+}
