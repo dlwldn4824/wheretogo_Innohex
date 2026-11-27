@@ -165,3 +165,14 @@ html[data-nav="back"]::view-transition-new(app){animation-name:inL}
 .mood button .ic{width:30px;height:30px}
 .mood button small{font-size:12px;font-weight:600}
 .mood button[aria-pressed="true"]{background:var(--pink);color:var(--red);transform:none}
+/* 핑크 면 대신 흰 바탕 + 옅은 그림자 */
+:root{--lift:0 1px 2px rgba(23,24,28,.06),0 6px 16px rgba(23,24,28,.08)}
+.tcard .emo,.tcard .emo.on{background:#fff;color:var(--ink);box-shadow:var(--lift);border:1px solid #F1F2F4}
+.tcard .emo.on{color:var(--red)}
+.tcard .emo.warn{background:var(--red);color:#fff;border-color:var(--red)}
+.bigbar{background:#fff;box-shadow:var(--lift);border:1px solid #F1F2F4}
+.bigbar .tbar{background:var(--neutral)}
+.mood button{background:#fff;border:1px solid #F1F2F4}
+.mood button[aria-pressed="true"]{background:#fff;color:var(--red);box-shadow:var(--lift);border-color:var(--red)}
+.note{background:#fff;box-shadow:var(--lift);border:1px solid #F1F2F4}
+.pill.pink{background:#fff;box-shadow:var(--lift)}
