@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>별일없재?</title>
-<meta name="description" content="관심사 한 줄로 묻는 안부. 아버지가 오늘의 소식을 열면, 떠난 자녀에게 '별일없으심'이 갑니다.">
+<meta name="description" content="아부지 응원팀 소식 한 줄로 묻는 안부. 아부지가 소식을 열면 자녀에게 '별일없으심'이 갑니다.">
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -218,9 +218,9 @@ html[data-nav="kid-fwd"]::view-transition-new(kid){animation-name:inR}
 
 <script>
 /* 관심사: 키워드로 뉴스 검색 첫 결과를 위젯에 띄움 */
-const PRESETS=[{label:'롯데 자이언츠',q:'롯데 자이언츠',short:'롯데'},{label:'NC 다이노스',q:'NC 다이노스',short:'NC'},{label:'거제 바다낚시',q:'거제 낚시 물때',short:'거제 낚시'},{label:'트로트',q:'트로트 가수',short:'트로트'}];
-const SAMPLE={'롯데 자이언츠':['FA 내야수 영입, 오늘 협상 마무리 예정','외국인 투수 재계약 발표 임박'],'NC 다이노스':['창원NC파크 겨울 정비 시작','주전 포수 연봉 계약 완료'],'거제 낚시 물때':['이번 주말 거제 물때, 사리 앞두고 조황 기대','남해안 겨울 감성돔 시즌 시작'],'트로트 가수':['연말 트로트 콘서트 부산 공연 확정','주말 가요 프로그램 출연진 공개']};
-const KEY='byeolil-demo-v2';
+const PRESETS=[['롯데 자이언츠','롯데'],['NC 다이노스','NC'],['삼성 라이온즈','삼성'],['KIA 타이거즈','KIA'],['한화 이글스','한화'],['LG 트윈스','LG'],['두산 베어스','두산'],['SSG 랜더스','SSG'],['KT 위즈','KT'],['키움 히어로즈','키움']].map(([q,short])=>({label:q,q,short}));
+const SAMPLE={'롯데 자이언츠':['FA 내야수 영입, 오늘 협상 마무리 예정','외국인 투수 재계약 발표 임박'],'NC 다이노스':['창원NC파크 겨울 정비 시작','주전 포수 연봉 계약 완료']};
+const KEY='byeolil-demo-v3';
 const fresh=()=>({stage:'setup',dad:'아부지',kid:'지훈',interest:PRESETS[0],quiet:2,phone:'',day:0,connectDay:null,lastOpen:null,opened:{},mood:{},msgs:[],dadView:null});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
@@ -239,7 +239,7 @@ async function loadNews(){
   const q=S.interest.q;if(NEWS.q===q&&NEWS.items.length)return;
   NEWS.q=q;NEWS.loading=true;NEWS.items=[];renderDad(false);
   try{const r=await fetch(`/api/news?q=${encodeURIComponent(q)}`);const j=await r.json();if(!r.ok||!j.items?.length)throw 0;NEWS.items=j.items;NEWS.source=j.source;}
-  catch(e){NEWS.items=(SAMPLE[q]||['오늘의 소식을 불러오지 못했어요']).map(t=>({title:t,link:'',press:'예시 문구',date:null}));NEWS.source='sample';}
+  catch(e){NEWS.items=(SAMPLE[q]||['오늘 소식을 못 불러왔어요']).map(t=>({title:t,link:'',press:'예시 문구',date:null}));NEWS.source='sample';}
   NEWS.loading=false;renderDad(false);
 }
 const todayNews=()=>NEWS.items.length?NEWS.items[S.day%NEWS.items.length]:null;
@@ -264,20 +264,20 @@ function renderDad(){
   }else if(v==='chat'){
     const mine=S.msgs.filter(m=>m.from==='kid').slice(-2);
     h=`<div class="view chat"><div class="head">${esc(k)}</div><div class="from">${esc(k)}</div>
-      <div class="bubble">${esc(S.dad)} 이거 한번 눌러 보이소. 매일 ${esc(S.interest.short)} 소식 온다</div>
-      <button class="card" id="openLink"><div class="t"><img src="logo.png" alt=""><div><b>${esc(S.dad)}, 별일없재?</b><span class="small">매일 아침 소식 한 줄</span></div></div><div class="b">눌러서 받기</div></button></div>`;
+      <div class="bubble">${esc(S.dad)} 이거 한번 눌러 보이소. 아침마다 ${esc(S.interest.short)} 소식 온다</div>
+      <button class="card" id="openLink"><div class="t"><img src="logo.png" alt=""><div><b>${esc(S.dad)}, 별일없재?</b><span class="small">아침마다 야구 소식 한 줄</span></div></div><div class="b">눌러서 받기</div></button></div>`;
   }else if(v==='consent'||v==='perm'){
     h=`<div class="view"><h1 class="title">${esc(k)}가<br>${esc(S.interest.short)} 소식 같이 보자 카네예</h1>
-      <p class="desc">받기 전에 이것만 알아 두이소.</p>
-      <div class="list check-list sec"><div>매일 아침 ${esc(S.interest.short)} 소식 한 줄이 옵니다</div><div>열어 보시면 ${esc(k)}한테 "별일없으심"만 갑니다</div><div>위치나 다른 정보는 안 갑니다</div></div>
+      <p class="desc">받기 전에 이것만 보이소.</p>
+      <div class="list check-list sec"><div>아침마다 ${esc(S.interest.short)} 소식 한 줄 보내 드립니더</div><div>열어 보시면 ${esc(k)}한테 "별일없으심" 한마디만 갑니더</div><div>어디 계신지는 안 보냅니더</div></div>
       <div class="fill"></div><button class="btn red" id="accept">받을게</button><button class="textbtn" id="later">다음에 할게</button></div>
-      ${v==='perm'?`<div class="sheet" id="sheet"><div class="dialog"><div class="in"><b>'별일없재?'에서 알림을<br>보내려고 합니다</b><span class="small">매일 아침 한 번, 소식만 보내드려요.</span></div><div class="row"><button id="deny">허용 안 함</button><button id="allow">허용</button></div></div></div>`:''}`;
+      ${v==='perm'?`<div class="sheet" id="sheet"><div class="dialog"><div class="in"><b>'별일없재?'에서 알림을<br>보내려고 합니다</b><span class="small">아침에 한 번, 야구 소식만 보내요.</span></div><div class="row"><button id="deny">허용 안 함</button><button id="allow">허용</button></div></div></div>`:''}`;
   }else if(v==='home'){
     const seen=!!S.opened[S.day];
     h=`<div class="view home"><div class="clock"><div class="t">7:42</div><div class="d">${fmt(S.day)}</div></div>
       <button class="widget ${seen?'seen':''}" id="openNews"><div class="top"><span><img src="logo.png" alt="">오늘의 ${esc(S.interest.short)}</span><span>${n?esc(n.press||''):''}</span></div>
       ${NEWS.loading||!n?'<div class="skeleton"></div><div class="skeleton" style="width:60%"></div>':`<div class="hl">${esc(n.title)}</div>`}
-      <div class="bot"><span>${seen?'오늘 소식 봤어요':(n&&n.date?ago(n.date):'오늘 소식 왔어요')}</span><span class="go">${seen?'다시 보기':'보러 가기'}</span></div></button>
+      <div class="bot"><span>${seen?'오늘 거 봤심더':(n&&n.date?ago(n.date):'새 소식')}</span><span class="go">${seen?'다시 보기':'보기'}</span></div></button>
       <div class="apps">${'<i></i>'.repeat(8)}</div></div>`;
   }else if(v==='news'){
     const m=S.mood[S.day];
@@ -285,12 +285,12 @@ function renderDad(){
       <span class="small">오늘의 ${esc(S.interest.short)}</span>
       <h1 class="title" style="margin-top:6px">${esc(n?n.title:'')}</h1>
       <div class="meta">${esc(n?.press||'')}${n?.date?' · '+ago(n.date):''}${NEWS.source==='sample'?' · 예시 문구':''}</div>
-      ${n&&n.link?`<a class="article" href="${esc(n.link)}" target="_blank" rel="noopener">기사 전체 보기<span>›</span></a>`:''}
+      ${n&&n.link?`<a class="article" href="${esc(n.link)}" target="_blank" rel="noopener">기사 보기<span>›</span></a>`:''}
       <div class="sec"><p class="sec-t">이 소식, 기분이 어떻노?</p><div class="moods">${['😡','😞','😐','🙂','😍'].map(e=>`<button data-mood="${e}" aria-pressed="${m===e}" aria-label="${e}">${e}</button>`).join('')}</div>
-      <p class="small" style="margin-top:12px">안 눌러도 괜찮아요. 소식을 본 것만으로 ${esc(k)}한테 "별일없으심"이 갑니다.</p></div>
-      <div class="fill"></div><button class="btn" id="sendMood" ${m?'':'disabled'}>${esc(k)}한테 기분 보내기</button></div>`;
+      <p class="small" style="margin-top:12px">안 골라도 됩니더. 소식 보신 걸로 "별일없으심"은 벌써 갔심더.</p></div>
+      <div class="fill"></div><button class="btn" id="sendMood" ${m?'':'disabled'}>${esc(k)}한테 보내기</button></div>`;
   }else if(v==='sent'){
-    h=`<div class="view center"><img src="logo.png" alt="" style="width:96px;height:96px"><h1 class="title" style="margin-top:20px">보냈심더</h1><p class="desc">${esc(k)}가 오늘도 안심합니다.</p><div style="height:40px"></div><button class="btn" id="toHome2" style="width:100%">홈으로</button></div>`;
+    h=`<div class="view center"><img src="logo.png" alt="" style="width:96px;height:96px"><h1 class="title" style="margin-top:20px">보냈심더</h1><p class="desc">${esc(k)}가 받았을 낍니더.</p><div style="height:40px"></div><button class="btn" id="toHome2" style="width:100%">홈으로</button></div>`;
   }
   el.innerHTML=h;
   if(pushMsg&&(v==='home'||v==='idle'||v==='chat')){
@@ -315,37 +315,36 @@ function bindDad(){
   $('#dad').querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{S.mood[S.day]=b.dataset.mood;save();$('#dad').querySelectorAll('[data-mood]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#sendMood').disabled=false;renderKid();});
   on('sendMood',()=>goDad('sent','dad-fwd'));
 }
-function connect(){nav('dad-fwd',()=>{S.stage='connected';S.connectDay=S.day;S.dadView='home';save();pushMsg={t:'별일없재?',m:`${S.dad}, 오늘 ${S.interest.short} 소식 왔심더`};renderDad();renderKid();});loadNews();}
+function connect(){nav('dad-fwd',()=>{S.stage='connected';S.connectDay=S.day;S.dadView='home';save();pushMsg={t:'별일없재?',m:`${S.dad}, ${S.interest.short} 소식 왔심더`};renderDad();renderKid();});loadNews();}
 
 /* ───────── 가족 폰 ───────── */
 let kidToast=null;
 function renderKid(){
   const el=$('#kid');let h='';
   if(S.stage==='setup'){
-    const custom=!PRESETS.some(p=>p.q===S.interest.q);
-    h=`<div class="view"><h1 class="title">아부지를 초대해 볼까요?</h1><p class="desc">아부지가 매일 들여다보는 걸로 안부를 대신해요.</p>
+    h=`<div class="view"><h1 class="title">아부지를 초대할게요</h1><p class="desc">아침마다 아부지 폰에 응원팀 소식이 가요. 열어 보시면 여기서 바로 알 수 있어요.</p>
       <div class="sec"><label class="flabel" for="dadName">부르는 이름</label><input class="input" id="dadName" value="${esc(S.dad)}" maxlength="8"></div>
-      <div class="sec"><p class="flabel">아부지가 매일 보는 것</p><div class="chips" id="interest">${PRESETS.map(p=>`<button aria-pressed="${S.interest.q===p.q}" data-q="${esc(p.q)}">${esc(p.label)}</button>`).join('')}</div>
-        <input class="input" id="customQ" style="margin-top:8px" placeholder="직접 입력 (예: 지리산 날씨)" value="${custom?esc(S.interest.q):''}" maxlength="20"></div>
+      <div class="sec"><p class="flabel">아부지 응원팀</p><div class="chips" id="interest">${PRESETS.slice(0,2).map(p=>`<button aria-pressed="${S.interest.q===p.q}" data-q="${esc(p.q)}">${esc(p.label)}</button>`).join('')}</div>
+        <p class="small" style="margin:12px 0 8px">다른 팀</p><div class="chips" id="interest2">${PRESETS.slice(2).map(p=>`<button aria-pressed="${S.interest.q===p.q}" data-q="${esc(p.q)}">${esc(p.short)}</button>`).join('')}</div></div>
       <div class="sec"><p class="flabel">며칠 조용하시면 알려드릴까요?</p><div class="chips" id="quiet">${[[1,'하루'],[2,'이틀'],[3,'사흘']].map(([v,t])=>`<button aria-pressed="${S.quiet===v}" data-v="${v}">${t}</button>`).join('')}</div></div>
-      <div class="sec"><label class="flabel" for="dadPhone">아부지 전화번호 <span class="small">(선택)</span></label><input class="input" id="dadPhone" type="tel" inputmode="tel" placeholder="010-0000-0000" value="${esc(S.phone)}" maxlength="13"><p class="small" style="margin-top:8px">전화하기 버튼에만 쓰고, 이 폰에만 저장돼요.</p></div>
+      <div class="sec"><label class="flabel" for="dadPhone">아부지 전화번호 <span class="small">(선택)</span></label><input class="input" id="dadPhone" type="tel" inputmode="tel" placeholder="010-0000-0000" value="${esc(S.phone)}" maxlength="13"><p class="small" style="margin-top:8px">전화 버튼에만 써요. 이 폰 밖으로는 안 나가요.</p></div>
       <div class="fill"></div><button class="btn red" id="invite">초대 링크 보내기</button></div>`;
   }else if(S.stage==='invited'){
     h=`<div class="view"><h1 class="title">${esc(S.dad)}께<br>링크를 보냈어요</h1>
-      <div style="display:flex;gap:10px;align-items:center;margin-top:12px" class="desc"><span class="dot"></span>열고 "받을게"를 누르시면 연결돼요</div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:12px" class="desc"><span class="dot"></span>"받을게"를 누르시면 연결돼요</div>
       <div class="rule"></div><p class="small">시연: 아버지 폰에서 링크를 눌러 보세요.</p></div>`;
   }else{
     const seen=!!S.opened[S.day],q=quietDays(),m=S.mood[S.day],num=(S.phone||'').replace(/\D/g,'');
     let st;
     if(seen) st=`<div class="status ok"><div class="k">${fmt(S.day)}</div><div class="v">별일없으심<svg class="tick" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="s">${esc(S.interest.short)} 소식 보심${m?' · 기분 '+m:''}</div></div>`;
-    else if(q>=S.quiet) st=`<div class="status alert"><div class="k">${fmt(S.day)}</div><div class="v">${['','하루','이틀','사흘'][q]||q+'일'}째 조용하시네요</div><div class="s">평소엔 매일 보셨는데요. 전화 한 통 어떠세요?</div>
+    else if(q>=S.quiet) st=`<div class="status alert"><div class="k">${fmt(S.day)}</div><div class="v">${['','하루','이틀','사흘'][q]||q+'일'}째 조용하시네요</div><div class="s">평소엔 매일 보셨어요. 전화 한번 드려 보세요.</div>
       ${num.length>=9?`<a class="btn red" style="margin-top:16px" href="tel:${num}">${esc(S.dad)}께 전화하기</a>`:`<div class="callbox"><input class="input" id="phoneIn" type="tel" inputmode="tel" placeholder="아부지 번호"><button class="btn" id="savePhone">저장</button></div>`}</div>`;
-    else st=`<div class="status wait"><div class="k">${fmt(S.day)}</div><div class="v" style="font-size:20px">아직 오늘 소식은 안 보셨어요</div><div class="s">보시면 바로 알려드릴게요.</div></div>`;
+    else st=`<div class="status wait"><div class="k">${fmt(S.day)}</div><div class="v" style="font-size:20px">오늘은 아직 안 보셨어요</div><div class="s">보시면 바로 알려 드려요.</div></div>`;
     const start=S.connectDay??0;let cnt=0,tot=0;const cells=[];
     for(let i=0;i<7;i++){const d=S.day-6+i,has=d>=start,on=has&&!!S.opened[d];if(has){tot++;if(on)cnt++;}cells.push(`<span class="${on?'on':''} ${d===S.day?'today':''}">${'일월화수목금토'[dOf(d).getDay()]}</span>`);}
     const pct=tot?Math.round(cnt/tot*100):0;
     h=`<div class="view"><h1 class="title">${esc(S.kid)}님,<br>오늘 ${esc(S.dad)}는요</h1>${st}
-      <div class="sec"><div class="wk"><p class="sec-t" style="margin:0">최근 7일</p><span class="small">소식 본 날 <span class="pct">${pct}%</span></span></div><div class="days">${cells.join('')}</div><div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div class="sec"><div class="wk"><p class="sec-t" style="margin:0">최근 7일</p><span class="small">보신 날 <span class="pct">${pct}%</span></span></div><div class="days">${cells.join('')}</div><div class="bar"><i style="width:${pct}%"></i></div></div>
       <div class="sec"><p class="sec-t">답장 한마디</p><div class="list">${['밥은 뭇나?','마, 내도 기분 좋네','주말에 전화할게요'].map(t=>`<button class="reply" data-reply="${t}">${t}</button>`).join('')}</div></div>
       <div class="foot"><span>${esc(S.interest.label||S.interest.q)} · ${['','하루','이틀','사흘'][S.quiet]} 조용하면 알림</span>${num.length>=9?`<a href="tel:${num}">전화하기</a>`:''}</div></div>`;
   }
@@ -356,8 +355,7 @@ function renderKid(){
 function bindKid(){
   const el=$('#kid');
   const dn=$('#dadName',el);if(dn)dn.oninput=e=>{S.dad=e.target.value.trim()||'아부지';save();};
-  const it=$('#interest',el);if(it)it.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;S.interest=PRESETS.find(p=>p.q===b.dataset.q);save();it.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#customQ',el).value='';};
-  const cq=$('#customQ',el);if(cq)cq.oninput=e=>{const v=e.target.value.trim();if(v){S.interest={label:v,q:v,short:v.split(' ')[0]};$('#interest',el).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));}save();};
+  el.querySelectorAll('#interest,#interest2').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;S.interest=PRESETS.find(p=>p.q===b.dataset.q);save();el.querySelectorAll('[data-q]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
   const qt=$('#quiet',el);if(qt)qt.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.quiet=+b.dataset.v;save();qt.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
   const ph=$('#dadPhone',el);if(ph)ph.oninput=e=>{S.phone=e.target.value.replace(/[^\d-]/g,'');save();};
   const inv=$('#invite',el);if(inv)inv.onclick=()=>{nav('kid-fwd',()=>{S.stage='invited';S.dadView='chat';save();renderKid();renderDad();});NEWS.q=null;loadNews();showTab('dad');};
@@ -366,7 +364,7 @@ function bindKid(){
 }
 
 /* ───────── 시연 컨트롤 ───────── */
-$('#nextDay').onclick=()=>{nav('',()=>{S.day++;if(S.stage==='connected'){S.dadView='home';pushMsg={t:'별일없재?',m:`${S.dad}, 오늘 ${S.interest.short} 소식 왔심더`};}save();renderDad();renderKid();});};
+$('#nextDay').onclick=()=>{nav('',()=>{S.day++;if(S.stage==='connected'){S.dadView='home';pushMsg={t:'별일없재?',m:`${S.dad}, ${S.interest.short} 소식 왔심더`};}save();renderDad();renderKid();});};
 $('#skipQuiet').onclick=()=>{if(S.stage!=='connected'){kidToast='먼저 아부지와 연결해 주세요';renderKid();return;}nav('',()=>{S.day+=S.quiet;S.dadView='home';save();renderDad();renderKid();});showTab('kid');};
 $('#reset').onclick=()=>{nav('',()=>{S=fresh();pushMsg=null;save();renderDad();renderKid();});showTab('kid');};
 function showTab(t){if(!matchMedia('(max-width:900px)').matches)return;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('.device').forEach(d=>d.classList.toggle('active',d.dataset.dev===t));}
