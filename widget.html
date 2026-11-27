@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>별일없제? 홈 화면 위젯</title>
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/pilot.css">
+<style>.list li{align-items:flex-start}.list li b{min-width:22px}pre{white-space:pre-wrap;word-break:break-all;font-size:11px;background:var(--box);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:180px;overflow:auto}</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><img src="/logo.png" alt=""><span>별일없제?</span><span class="who">아이폰 위젯</span></header>
+  <main>
+    <h1>홈 화면에<br>위젯으로 두기</h1>
+    <p class="lead">무료 앱 Scriptable로 응원팀 소식이나 오늘 안부 상태를 홈 화면에 띄웁니다.</p>
+    <label class="field"><span>내 링크 (아버지 /dad… 또는 가족 /kid…)</span>
+      <input class="input" id="link" placeholder="https://byeolil-innohex.vercel.app/dad?p=…&k=…" autocomplete="off"></label>
+    <div class="stack"><button class="btn" id="copy">스크립트 복사</button></div>
+    <p class="muted" id="hint" style="margin-top:8px"></p>
+    <section class="sec" style="margin-top:24px">
+      <h2>순서</h2>
+      <ul class="list">
+        <li><b>1</b><span>App Store에서 <b>Scriptable</b>을 설치합니다.</span></li>
+        <li><b>2</b><span>Scriptable에서 오른쪽 위 <b>+</b>를 누르고, 복사한 스크립트를 붙여 넣은 뒤 이름을 '별일없제'로 바꿉니다.</span></li>
+        <li><b>3</b><span>아래 ▶ 버튼으로 한 번 실행해 미리보기가 뜨는지 봅니다.</span></li>
+        <li><b>4</b><span>홈 화면을 길게 누름 → 왼쪽 위 <b>+</b> → Scriptable → 중간 크기 위젯 추가.</span></li>
+        <li><b>5</b><span>위젯을 길게 누름 → <b>위젯 편집</b> → Script에서 '별일없제' 선택.</span></li>
+      </ul>
+      <p class="muted" style="margin-top:8px">링크 칸을 비우고 복사했다면, 5단계에서 Parameter 칸에 링크를 붙여 넣어도 됩니다.</p>
+    </section>
+    <section class="sec"><h2>미리 보기</h2><pre id="code">불러오는 중…</pre></section>
+  </main>
+</div>
+<script type="module">
+import { toast } from '/pilot.js';
+const src = await (await fetch('/widget.js', { cache: 'no-store' })).text();
+const $ = s => document.querySelector(s);
+try { const o = JSON.parse(localStorage.getItem('byeolil-dad')); if (o?.p) $('#link').value = `${location.origin}/dad?p=${o.p}&k=${o.k}`; else { const k = JSON.parse(localStorage.getItem('byeolil-kid')); if (k?.p) $('#link').value = `${location.origin}/kid?p=${k.p}&k=${k.k}`; } } catch {}
+const build = () => {
+  const v = $('#link').value.trim();
+  const ok = /^https?:\/\/[^/]+\/(dad|kid)\?p=[\w-]+&k=[\w-]+$/.test(v);
+  $('#hint').textContent = !v ? '링크 없이 복사하면 위젯 설정에서 넣을 수 있어요.' : ok ? (v.includes('/dad?') ? '아버지 위젯: 응원팀 첫 소식, 누르면 오늘 안부가 갑니다.' : '가족 위젯: 오늘 안부 상태와 최근 7일.') : '링크 모양이 달라요. /dad?p=…&k=… 형태인지 봐 주세요.';
+  return ok ? src.replace("const LINK = '';", `const LINK = '${v}';`) : src;
+};
+const show = () => { $('#code').textContent = build(); };
+$('#link').addEventListener('input', show); show();
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText(build()); toast('복사했어요. Scriptable에 붙여 넣으세요'); } catch { toast('미리 보기 글을 길게 눌러 복사해 주세요'); } };
+</script>
+</body>
+</html>
