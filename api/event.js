@@ -21,7 +21,7 @@ export default async function handler(req, res) {
       if (!p.acceptedAt) { p.acceptedAt = now.toISOString(); await savePair(p); await pushTo(p.id, 'kid', { title: '별일없재?', body: `${p.dad}가 연결하셨어요`, url: kidUrl }); }
     } else if (role === 'dad' && b.type === 'open') {
       const [added] = await redis(['HSETNX', K.opens(p.id), today, now.toISOString()]);
-      if (added === 1) await pushTo(p.id, 'kid', { title: '별일없으심 ✔', body: `${p.dad}가 오늘 ${p.team.split(' ')[0]} 소식 보셨어요`, url: kidUrl });
+      if (added === 1) await pushTo(p.id, 'kid', { title: '오늘 안부 도착 ✔', body: `${p.dad}가 오늘 ${p.team.split(' ')[0]} 소식 보셨어요`, url: kidUrl });
     } else if (role === 'dad' && b.type === 'mood' && MOODS.includes(b.data)) {
       await redis(['HSET', K.moods(p.id), today, b.data]);
       await pushTo(p.id, 'kid', { title: `${p.dad} 오늘 기분 ${b.data}`, body: '야구 소식 보고 남기셨어요', url: kidUrl });

@@ -43,7 +43,7 @@ async function setup() {
   const f = { dad: '아부지', kid: '', team: MAIN[0], quiet: 2 };
   await swap(app, `
     <h1>아버지 아침 안부,<br>야구 소식으로 받아요</h1>
-    <p class="lead">아버지가 응원팀 소식을 열면 여기로 '별일없으심'이 와요.</p>
+    <p class="lead">아버지가 응원팀 소식을 열면 여기로 '오늘 안부 도착'이 와요.</p>
     <label class="field"><span>아버지를 뭐라고 부르세요?</span><input class="input" id="dad" value="아부지" maxlength="8"></label>
     <label class="field"><span>아버지가 부르는 내 이름</span><input class="input" id="kid" placeholder="예: 막내, 지우" maxlength="8"></label>
     <div class="field"><span>응원하시는 팀</span>
@@ -109,7 +109,7 @@ function bindPush() {
 // ── 3. 대시보드 ──
 function headline() {
   const t = short(st.team), d = esc(st.dad);
-  if (st.status === 'ok') return { big: `<span class="ok">별일없으심 ✔</span>`, lead: `${d}가 ${clock(st.openedToday)}에 ${t} 소식 보셨어요.` };
+  if (st.status === 'ok') return { big: `<span class="ok">오늘 안부 도착 ✔</span>`, lead: `${d}가 ${clock(st.openedToday)}에 ${t} 소식 보셨어요.` };
   if (st.status === 'late') return { big: '평소보다<br>늦으시네요', lead: `보통 ${hm(st.pattern.median)}쯤 보시는데 아직이에요. 바쁘신 걸 수도 있어요.` };
   if (st.status === 'quiet') return { big: `${dayWord(st.quietDays)}째<br>조용하세요`, lead: `${d}가 ${dayWord(st.quietDays)} 동안 소식을 안 여셨어요. 전화 한번 드려 보세요.` };
   return { big: '아직 오늘<br>소식 전이에요', lead: st.pattern ? `보통 ${hm(st.pattern.median)}쯤 보세요.` : '며칠 쓰시면 평소 보시는 시간을 알아서 익혀요.' };

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>별일없재?</title>
-<meta name="description" content="아부지 응원팀 소식 한 줄로 묻는 안부. 아부지가 소식을 열면 자녀에게 '별일없으심'이 갑니다.">
+<meta name="description" content="아부지 응원팀 소식 한 줄로 묻는 안부. 아부지가 소식을 열면 자녀에게 '오늘 안부 도착'이 갑니다.">
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -269,7 +269,7 @@ function renderDad(){
   }else if(v==='consent'||v==='perm'){
     h=`<div class="view"><h1 class="title">${esc(k)}가<br>${esc(S.interest.short)} 소식 같이 보자 카네예</h1>
       <p class="desc">받기 전에 이것만 보이소.</p>
-      <div class="list check-list sec"><div>아침마다 ${esc(S.interest.short)} 소식 한 줄 보내 드립니더</div><div>열어 보시면 ${esc(k)}한테 "별일없으심" 한마디만 갑니더</div><div>어디 계신지는 안 보냅니더</div></div>
+      <div class="list check-list sec"><div>아침마다 ${esc(S.interest.short)} 소식 한 줄 보내 드립니더</div><div>열어 보시면 ${esc(k)}한테 "오늘 안부 도착" 한마디만 갑니더</div><div>어디 계신지는 안 보냅니더</div></div>
       <div class="fill"></div><button class="btn red" id="accept">받을게</button><button class="textbtn" id="later">다음에 할게</button></div>
       ${v==='perm'?`<div class="sheet" id="sheet"><div class="dialog"><div class="in"><b>'별일없재?'에서 알림을<br>보내려고 합니다</b><span class="small">아침에 한 번, 야구 소식만 보내요.</span></div><div class="row"><button id="deny">허용 안 함</button><button id="allow">허용</button></div></div></div>`:''}`;
   }else if(v==='home'){
@@ -287,7 +287,7 @@ function renderDad(){
       <div class="meta">${esc(n?.press||'')}${n?.date?' · '+ago(n.date):''}${NEWS.source==='sample'?' · 예시 문구':''}</div>
       ${n&&n.link?`<a class="article" href="${esc(n.link)}" target="_blank" rel="noopener">기사 보기<span>›</span></a>`:''}
       <div class="sec"><p class="sec-t">이 소식, 기분이 어떻노?</p><div class="moods">${['😡','😞','😐','🙂','😍'].map(e=>`<button data-mood="${e}" aria-pressed="${m===e}" aria-label="${e}">${e}</button>`).join('')}</div>
-      <p class="small" style="margin-top:12px">안 골라도 됩니더. 소식 보신 걸로 "별일없으심"은 벌써 갔심더.</p></div>
+      <p class="small" style="margin-top:12px">안 골라도 됩니더. 소식 보신 걸로 "오늘 안부 도착"은 벌써 갔심더.</p></div>
       <div class="fill"></div><button class="btn" id="sendMood" ${m?'':'disabled'}>${esc(k)}한테 보내기</button></div>`;
   }else if(v==='sent'){
     h=`<div class="view center"><img src="logo.png" alt="" style="width:96px;height:96px"><h1 class="title" style="margin-top:20px">보냈심더</h1><p class="desc">${esc(k)}가 받았을 낍니더.</p><div style="height:40px"></div><button class="btn" id="toHome2" style="width:100%">홈으로</button></div>`;
@@ -336,7 +336,7 @@ function renderKid(){
   }else{
     const seen=!!S.opened[S.day],q=quietDays(),m=S.mood[S.day],num=(S.phone||'').replace(/\D/g,'');
     let st;
-    if(seen) st=`<div class="status ok"><div class="k">${fmt(S.day)}</div><div class="v">별일없으심<svg class="tick" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="s">${esc(S.interest.short)} 소식 보심${m?' · 기분 '+m:''}</div></div>`;
+    if(seen) st=`<div class="status ok"><div class="k">${fmt(S.day)}</div><div class="v">오늘 안부 도착<svg class="tick" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="s">${esc(S.interest.short)} 소식 보심${m?' · 기분 '+m:''}</div></div>`;
     else if(q>=S.quiet) st=`<div class="status alert"><div class="k">${fmt(S.day)}</div><div class="v">${['','하루','이틀','사흘'][q]||q+'일'}째 조용하시네요</div><div class="s">평소엔 매일 보셨어요. 전화 한번 드려 보세요.</div>
       ${num.length>=9?`<a class="btn red" style="margin-top:16px" href="tel:${num}">${esc(S.dad)}께 전화하기</a>`:`<div class="callbox"><input class="input" id="phoneIn" type="tel" inputmode="tel" placeholder="아부지 번호"><button class="btn" id="savePhone">저장</button></div>`}</div>`;
     else st=`<div class="status wait"><div class="k">${fmt(S.day)}</div><div class="v" style="font-size:20px">오늘은 아직 안 보셨어요</div><div class="s">보시면 바로 알려 드려요.</div></div>`;

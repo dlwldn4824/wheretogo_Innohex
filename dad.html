@@ -45,7 +45,7 @@ async function consent() {
     <p class="lead">매일 아침 ${t} 소식 한 줄 보내 드립니더.</p>
     <ul class="list">
       <li><b>1</b><span>아침에 ${t} 소식이 한 줄 옵니더.</span></li>
-      <li><b>2</b><span>열어 보시면 ${kid}한테 '별일없으심'만 갑니더.</span></li>
+      <li><b>2</b><span>열어 보시면 ${kid}한테 '오늘 안부 도착'만 갑니더.</span></li>
       <li><b>3</b><span>위치, 연락처, 다른 앱은 안 봅니더.</span></li>
     </ul>
     <p class="note">며칠 안 보시면 ${kid}한테 "전화 한번 드려 보라"고 알려 줍니더.</p>
@@ -91,7 +91,7 @@ async function markOpen() {
   if (opened || document.hidden) return;
   opened = true;
   const first = !st.openedToday;
-  try { st = await api('/api/event', { id: k.p, key: k.k, type: 'open' }); if (first) toast(`${st.kid}한테 별일없다 전했심더 ✔`); } catch { opened = false; }
+  try { st = await api('/api/event', { id: k.p, key: k.k, type: 'open' }); if (first) toast(`${st.kid}한테 오늘 안부 보냈심더 ✔`); } catch { opened = false; }
 }
 
 // ── 홈 ──
@@ -115,7 +115,7 @@ async function home() {
       <div class="chips" id="rep" style="margin-top:16px">${REPLIES.map(r => `<button class="chip" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>
     </section>
     ${!pushOn() ? `<section class="sec"><button class="btn ghost" id="pushagain">아침 알림 켜기</button></section>` : ''}
-    <p class="muted" style="padding-top:8px">이 화면을 열면 ${kid}한테 '별일없으심'이 갑니더.</p>`);
+    <p class="muted" style="padding-top:8px">이 화면을 열면 ${kid}한테 '오늘 안부 도착'이 갑니더.</p>`);
   document.getElementById('who').textContent = `${st.dad} 화면`;
   app.querySelector('#mood').onclick = async e => {
     const b = e.target.closest('button'); if (!b) return;
