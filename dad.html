@@ -118,6 +118,7 @@ async function home() {
       <h2>${kid}랑 주고받은 말</h2>
       <div id="talk">${talkHtml()}</div>
       <div class="chips" id="rep" style="margin-top:16px">${REPLIES.map(r => `<button class="chip" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+      <form class="say" id="sayf"><input class="input" id="say" maxlength="100" placeholder="직접 써서 보내기" autocomplete="off" enterkeyhint="send"><button id="sayb">보내기</button></form>
     </section>
     ${!pushOn() ? `<section class="sec"><button class="btn ghost" id="pushagain">아침 알림 켜기</button></section>` : ''}
     <p class="muted" style="padding-top:8px">이 화면을 열면 ${kid}한테 '오늘 안부 도착'이 갑니더.</p>`);
@@ -127,16 +128,20 @@ async function home() {
     [...app.querySelector('#mood').children].forEach(x => x.setAttribute('aria-pressed', x === b));
     try { st = await api('/api/event', { id: k.p, key: k.k, type: 'mood', data: b.dataset.m }); toast(`${st.kid}한테 기분 전했심더`); } catch (er) { toast(er.message); }
   };
-  app.querySelector('#rep').onclick = async e => {
-    const b = e.target.closest('.chip'); if (!b || sending) return;
+  const say = async raw => {
+    const text = String(raw || '').trim();
+    if (!text || sending) return false;
     sending = true;
-    const text = b.dataset.r, before = st.msgs, talk = app.querySelector('#talk');
+    const before = st.msgs, talk = app.querySelector('#talk');
     st = { ...st, msgs: [{ from: 'dad', text, at: new Date().toISOString() }, ...st.msgs] };
     talk.innerHTML = talkHtml(); toast(`${st.kid}한테 보냈심더`);
     try { st = await api('/api/event', { id: k.p, key: k.k, type: 'reply', data: text }); talk.innerHTML = talkHtml(); }
     catch (er) { st = { ...st, msgs: before }; talk.innerHTML = talkHtml(); toast(er.message); }
     finally { sending = false; }
+    return true;
   };
+  app.querySelector('#rep').onclick = e => { const b = e.target.closest('.chip'); if (b) say(b.dataset.r); };
+  app.querySelector('#sayf').onsubmit = e => { e.preventDefault(); const i = app.querySelector('#say'); const v = i.value; if (v.trim() && !sending) { i.value = ''; say(v); } };
   const pa = app.querySelector('#pushagain'); if (pa) pa.onclick = askPush;
   if (!news) loadNews();
 }

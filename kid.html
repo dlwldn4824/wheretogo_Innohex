@@ -27,7 +27,7 @@ const MAIN = ['롯데 자이언츠', 'NC 다이노스'];
 const OTHER = ['삼성 라이온즈', 'KIA 타이거즈', '한화 이글스', 'LG 트윈스', '두산 베어스', 'SSG 랜더스', 'KT 위즈', '키움 히어로즈'];
 const REPLIES = ['밥은 뭇나?', '마, 내도 기분 좋네', '주말에 전화할게요'];
 const short = t => t.split(' ')[0];
-let k = keys(STORE), st = null, timer = null, lastSig = '', sending = false;
+let k = keys(STORE), st = null, timer = null, lastSig = '', sending = false, draft = '';
 
 registerSW();
 track('kid');
@@ -168,6 +168,7 @@ function dashboard() {
     <section class="sec">
       <h2>한마디 보내기</h2>
       <div class="chips" id="rep">${REPLIES.map(r => `<button class="chip" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+      <form class="say" id="sayf"><input class="input" id="say" maxlength="100" placeholder="직접 써서 보내기" autocomplete="off" enterkeyhint="send"><button id="sayb">보내기</button></form>
       ${msgs.length ? `<ul class="msgs">${msgs.slice().reverse().map(m => `<li class="${m.from === 'kid' ? 'me' : ''}"><span class="b">${esc(m.text)}</span><span class="t">${m.from === 'kid' ? '나' : d} · ${ago(m.at)}</span></li>`).join('')}</ul>` : ''}
     </section>
 
@@ -177,6 +178,19 @@ function dashboard() {
     <div class="cta">${callBtn}</div>`;
 }
 
+async function say(raw) {
+  const text = String(raw || '').trim();
+  if (!text || sending) return false;
+  sending = true;
+  const before = st.msgs;
+  st = { ...st, msgs: [{ from: 'kid', text, at: new Date().toISOString() }, ...st.msgs] };
+  render(); toast(`${st.dad}께 보냈어요`);
+  try { st = await api('/api/event', { id: k.p, key: k.k, type: 'reply', data: text }); render(); }
+  catch (er) { st = { ...st, msgs: before }; render(); toast(er.message); }
+  finally { sending = false; }
+  return true;
+}
+
 async function render() {
   if (!st) return;
   if (!st.accepted) { const sig = 'share' + pushOn(); if (sig !== lastSig) { lastSig = sig; share(); } return; }
@@ -184,18 +198,13 @@ async function render() {
   if (sig === lastSig) return;
   const first = !lastSig.startsWith('[');
   lastSig = sig;
+  const typing = document.activeElement?.id === 'say';
   if (first) await swap(app, dashboard()); else app.innerHTML = dashboard();
+  const inp = app.querySelector('#say'); if (inp) { inp.value = draft; if (typing) inp.focus(); }
   document.getElementById('who').textContent = `${st.kid}의 화면`;
-  app.querySelector('#rep').onclick = async e => {
-    const b = e.target.closest('.chip'); if (!b || sending) return;
-    sending = true;
-    const text = b.dataset.r, before = st.msgs;
-    st = { ...st, msgs: [{ from: 'kid', text, at: new Date().toISOString() }, ...st.msgs] };
-    render(); toast(`${st.dad}께 보냈어요`);
-    try { st = await api('/api/event', { id: k.p, key: k.k, type: 'reply', data: text }); render(); }
-    catch (er) { st = { ...st, msgs: before }; render(); toast(er.message); }
-    finally { sending = false; }
-  };
+  app.querySelector('#rep').onclick = e => { const b = e.target.closest('.chip'); if (b) say(b.dataset.r); };
+  app.querySelector('#sayf').onsubmit = e => { e.preventDefault(); const v = app.querySelector('#say').value; if (!v.trim() || sending) return; draft = ''; say(v); };
+  app.querySelector('#say').oninput = e => { draft = e.target.value; };
   app.querySelectorAll('#settel').forEach(b => b.onclick = () => {
     const v = prompt(`${st.dad} 전화번호`, localStorage.getItem(STORE + ':tel') || '010-');
     if (v && /\d{3,}/.test(v)) { localStorage.setItem(STORE + ':tel', v.replace(/[^\d+-]/g, '')); render(); }
