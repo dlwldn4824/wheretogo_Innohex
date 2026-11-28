@@ -37,14 +37,17 @@ export async function enablePush(id, key) {
   return true;
 }
 
-// 2초마다 바뀐 게 있는지만 확인하고, 바뀌면 onChange() (화면이 보일 때만)
+// 2초마다 바뀐 게 있는지만 확인하고, 바뀌면 onChange() (화면이 보일 때만). 새 배포가 보이면 새로 고침
 export function watch(id, key, onChange, ms = 2000) {
-  let ver = null, busy = false;
+  let ver = null, build = null, busy = false;
   const tick = async () => {
     if (document.hidden || busy) return;
     busy = true;
     try {
       const r = await api(`/api/state?id=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}&v=1`);
+      // 새 버전이 배포됐으면 열려 있던 화면도 새 코드로 (글 쓰는 중이면 기다림)
+      if (build && r.build && r.build !== build && document.activeElement?.tagName !== 'INPUT') return location.reload();
+      build = build || r.build;
       if (ver !== null && r.ver !== ver) await onChange();
       ver = r.ver;
     } catch {} finally { busy = false; }
