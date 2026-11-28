@@ -7,7 +7,8 @@
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg)}
+html,body{margin:0;background:var(--bg);touch-action:manipulation}
+a,button,input,select,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{color:var(--ink);font:15px/1.6 var(--font);letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
 button{border:0;background:none;cursor:pointer;padding:0;text-align:inherit}

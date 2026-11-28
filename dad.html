@@ -30,7 +30,7 @@ const MOODS = ['😡', '😞', '😐', '🙂', '😍'];
 const REPLIES = ['니도 밥 뭇나?', '걱정 마라', '주말에 온나'];
 const short = t => t.split(' ')[0];
 const k = keys(STORE);
-let st = null, news = null, opened = false;
+let st = null, news = null, opened = false, sending = false;
 
 registerSW();
 if (k) track('dad', k.p);
@@ -128,8 +128,14 @@ async function home() {
     try { st = await api('/api/event', { id: k.p, key: k.k, type: 'mood', data: b.dataset.m }); toast(`${st.kid}한테 기분 전했심더`); } catch (er) { toast(er.message); }
   };
   app.querySelector('#rep').onclick = async e => {
-    const b = e.target.closest('.chip'); if (!b) return; b.disabled = true;
-    try { st = await api('/api/event', { id: k.p, key: k.k, type: 'reply', data: b.dataset.r }); toast(`${st.kid}한테 보냈심더`); app.querySelector('#talk').innerHTML = talkHtml(); b.disabled = false; } catch (er) { toast(er.message); b.disabled = false; }
+    const b = e.target.closest('.chip'); if (!b || sending) return;
+    sending = true;
+    const text = b.dataset.r, before = st.msgs, talk = app.querySelector('#talk');
+    st = { ...st, msgs: [{ from: 'dad', text, at: new Date().toISOString() }, ...st.msgs] };
+    talk.innerHTML = talkHtml(); toast(`${st.kid}한테 보냈심더`);
+    try { st = await api('/api/event', { id: k.p, key: k.k, type: 'reply', data: text }); talk.innerHTML = talkHtml(); }
+    catch (er) { st = { ...st, msgs: before }; talk.innerHTML = talkHtml(); toast(er.message); }
+    finally { sending = false; }
   };
   const pa = app.querySelector('#pushagain'); if (pa) pa.onclick = askPush;
   if (!news) loadNews();
