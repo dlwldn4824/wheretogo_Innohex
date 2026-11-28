@@ -37,6 +37,23 @@ export async function enablePush(id, key) {
   return true;
 }
 
+// 2초마다 바뀐 게 있는지만 확인하고, 바뀌면 onChange() (화면이 보일 때만)
+export function watch(id, key, onChange, ms = 2000) {
+  let ver = null, busy = false;
+  const tick = async () => {
+    if (document.hidden || busy) return;
+    busy = true;
+    try {
+      const r = await api(`/api/state?id=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}&v=1`);
+      if (ver !== null && r.ver !== ver) await onChange();
+      ver = r.ver;
+    } catch {} finally { busy = false; }
+  };
+  tick();
+  document.addEventListener('visibilitychange', tick);
+  return setInterval(tick, ms);
+}
+
 // 알림이 이미 허용된 기기면, 화면을 열 때마다 이 링크(아버지/자녀)의 알림 주소를 서버에 다시 저장
 const synced = new Set();
 export async function syncPush(id, key) {

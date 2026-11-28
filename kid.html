@@ -18,7 +18,7 @@
   <main id="app" aria-live="polite"><div class="skel" style="margin-top:40px;width:60%"></div><div class="skel"></div></main>
 </div>
 <script type="module">
-import { api, keys, enablePush, pushOn, pushSupported, isIOS, standalone, registerSW, syncPush, hm, clock, ago, dayWord, esc, toast, swap, track, fromTag, a2hsHTML, bindA2hs } from '/pilot.js';
+import { api, keys, enablePush, pushOn, pushSupported, isIOS, standalone, registerSW, syncPush, watch, hm, clock, ago, dayWord, esc, toast, swap, track, fromTag, a2hsHTML, bindA2hs } from '/pilot.js';
 import { ICON, moodIcon, MOOD_LABEL } from '/icons.js';
 
 const STORE = 'byeolil-kid';
@@ -239,7 +239,8 @@ async function refresh(force) {
 }
 
 if (!k) setup(); else refresh();
-timer = setInterval(() => { if (!document.hidden) refresh(); }, 6000);
+if (k) watch(k.p, k.k, () => refresh());
+timer = setInterval(() => { if (!document.hidden) refresh(); }, 60000); // 시간 표시(방금·1분 전) 갱신용
 </script>
 </body>
 </html>

@@ -4,9 +4,13 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { title: '별일없제?', body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || '별일없제?', {
-    body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', data: { url: d.url || '/' }, tag: d.tag,
-  }));
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.title || '별일없제?', {
+      body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', data: { url: d.url || '/' }, tag: d.tag,
+    }),
+    // 화면이 열려 있으면 바로 새로 고치게 알려 줌
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => cs.forEach(c => c.postMessage({ type: 'refresh' }))),
+  ]));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

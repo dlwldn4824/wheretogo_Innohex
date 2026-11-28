@@ -21,7 +21,7 @@
 <div class="dim" id="dim" style="display:none"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"></div>
 <script type="module">
-import { api, keys, enablePush, pushOn, pushSupported, isIOS, standalone, registerSW, syncPush, clock, ago, esc, toast, swap, track, a2hsHTML, bindA2hs, inApp } from '/pilot.js';
+import { api, keys, enablePush, pushOn, pushSupported, isIOS, standalone, registerSW, syncPush, watch, clock, ago, esc, toast, swap, track, a2hsHTML, bindA2hs, inApp } from '/pilot.js';
 import { moodIcon, MOOD_LABEL } from '/icons.js';
 
 const STORE = 'byeolil-dad';
@@ -34,7 +34,7 @@ let st = null, news = null, opened = false, sending = false;
 
 registerSW();
 if (k) track('dad', k.p);
-navigator.serviceWorker?.addEventListener('message', () => load());
+navigator.serviceWorker?.addEventListener('message', () => poll());
 document.addEventListener('visibilitychange', () => { if (!document.hidden && st?.accepted) load(); });
 
 async function bad(msg) { await swap(app, `<h1>링크가 이상합니더</h1><p class="lead">${esc(msg)}</p><p class="muted" style="margin-top:12px">보낸 사람한테 링크를 다시 달라 카이소.</p>`); }
@@ -181,7 +181,7 @@ async function load() {
 }
 // 6초마다 새 말이 왔는지 확인해서 대화만 바꿔 끼움 (화면 전체는 그대로)
 async function poll() {
-  if (document.hidden || sending || !st?.accepted || !document.getElementById('talk')) return;
+  if (sending || !st?.accepted || !document.getElementById('talk')) return;
   try {
     const n = await api(`/api/state?id=${encodeURIComponent(k.p)}&key=${encodeURIComponent(k.k)}`);
     const a = st.msgs[0], b = n.msgs[0];
@@ -192,7 +192,7 @@ async function poll() {
   } catch {}
 }
 load();
-setInterval(poll, 6000);
+if (k) watch(k.p, k.k, poll);
 </script>
 </body>
 </html>

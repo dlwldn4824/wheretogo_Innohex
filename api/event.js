@@ -15,18 +15,19 @@ export default async function handler(req, res) {
     if (!role) return send(res, 404, { error: '링크가 맞지 않아요' });
     const now = new Date(), today = kst(now).date;
     const kidUrl = `/kid?p=${p.id}&k=${p.kidKey}`;
+    const bump = () => redis(['SET', K.ver(p.id), String(Date.now())]);
 
     if (role === 'dad' && b.type === 'accept') {
-      if (!p.acceptedAt) { p.acceptedAt = now.toISOString(); await savePair(p); await pushTo(p.id, 'kid', { title: '별일없제?', body: `${p.dad}가 연결하셨어요`, url: kidUrl }); }
+      if (!p.acceptedAt) { p.acceptedAt = now.toISOString(); await savePair(p); await bump(); await pushTo(p.id, 'kid', { title: '별일없제?', body: `${p.dad}가 연결하셨어요`, url: kidUrl }); }
     } else if (role === 'dad' && b.type === 'open') {
       const [added] = await redis(['HSETNX', K.opens(p.id), today, now.toISOString()]);
-      if (added === 1) await pushTo(p.id, 'kid', { title: '오늘 안부 도착 ✔', body: `${p.dad}가 오늘 ${p.team.split(' ')[0]} 소식 보셨어요`, url: kidUrl });
+      if (added === 1) { await bump(); await pushTo(p.id, 'kid', { title: '오늘 안부 도착 ✔', body: `${p.dad}가 오늘 ${p.team.split(' ')[0]} 소식 보셨어요`, url: kidUrl }); }
     } else if (role === 'dad' && b.type === 'mood' && MOODS.includes(b.data)) {
-      await redis(['HSET', K.moods(p.id), today, b.data]);
+      await redis(['HSET', K.moods(p.id), today, b.data]); await bump();
       await pushTo(p.id, 'kid', { title: `${p.dad} 오늘 기분 ${b.data}`, body: '야구 소식 보고 남기셨어요', url: kidUrl });
     } else if (b.type === 'reply' && typeof b.data === 'string' && b.data.trim() && b.data.trim().length <= MAX_TEXT) {
       b.data = b.data.trim().replace(/\s+/g, ' ');
-      await redis(['LPUSH', K.msgs(p.id), JSON.stringify({ from: role, text: b.data, at: now.toISOString() })], ['LTRIM', K.msgs(p.id), 0, 49]);
+      await redis(['LPUSH', K.msgs(p.id), JSON.stringify({ from: role, text: b.data, at: now.toISOString() })], ['LTRIM', K.msgs(p.id), 0, 49], ['SET', K.ver(p.id), String(Date.now())]);
       const to = role === 'kid' ? 'dad' : 'kid';
       await pushTo(p.id, to, { title: role === 'kid' ? p.kid : p.dad, body: b.data, url: to === 'dad' ? `/dad?p=${p.id}&k=${p.dadKey}` : kidUrl });
     } else {
