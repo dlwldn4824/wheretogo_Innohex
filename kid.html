@@ -198,11 +198,24 @@ async function render() {
   bindPush();
 }
 
+function alertNew(a, b) {
+  const d = b.dad, top = b.msgs[0], old = a.msgs[0];
+  let msg = '';
+  if (top && top.from === 'dad' && (!old || top.at !== old.at)) msg = `${d}: ${top.text}`;
+  else if (b.moodToday && b.moodToday !== a.moodToday) msg = `${d} 오늘 기분 '${MOOD_LABEL[b.moodToday]}'`;
+  else if (b.openedToday && !a.openedToday) msg = `오늘 안부 도착 ✔ ${d}가 소식 보셨어요`;
+  if (!msg) return;
+  toast(msg);
+  navigator.vibrate?.(200);
+}
+
 async function refresh(force) {
   if (!k) return;
   try {
+    const prev = st;
     st = await api(`/api/state?id=${encodeURIComponent(k.p)}&key=${encodeURIComponent(k.k)}`);
     syncPush(k.p, k.k);
+    if (prev) alertNew(prev, st);
     if (force) lastSig = '';
     render();
   } catch (e) {
@@ -212,7 +225,7 @@ async function refresh(force) {
 }
 
 if (!k) setup(); else refresh();
-timer = setInterval(() => { if (!document.hidden) refresh(); }, 20000);
+timer = setInterval(() => { if (!document.hidden) refresh(); }, 6000);
 </script>
 </body>
 </html>
