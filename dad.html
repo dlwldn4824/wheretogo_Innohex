@@ -141,7 +141,7 @@ async function home() {
   if (!news) loadNews();
 }
 function talkHtml() {
-  const msgs = st.msgs.slice(0, 6).reverse();
+  const msgs = st.msgs.slice(0, 10).reverse();
   if (!msgs.length) return `<p class="lead">아직 없심더.</p>`;
   return `<ul class="msgs" style="margin:0">${msgs.map(m => `<li class="${m.from === 'dad' ? 'me' : ''}"><span class="b">${esc(m.text)}</span><span class="t">${m.from === 'dad' ? '내' : esc(st.kid)} · ${ago(m.at)}</span></li>`).join('')}</ul>`;
 }

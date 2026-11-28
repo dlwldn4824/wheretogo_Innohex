@@ -122,7 +122,7 @@ function dashboard() {
   const wk = ['일', '월', '화', '수', '목', '금', '토'];
   const t = short(st.team), d = esc(st.dad);
   const opened = st.days.filter(x => x.opened).length, pct = Math.round(opened / 7 * 100);
-  const msgs = st.msgs.slice(0, 6);
+  const msgs = st.msgs.slice(0, 10);
   const alert = st.status === 'quiet' || st.status === 'late';
   const greet = { ok: `${d} 오늘 안부 왔어요`, wait: `${d} 소식을 기다리는 중이에요`, late: `${d} 평소보다 늦으세요`, quiet: `${d}께 전화 한번 드려 볼까요?` }[st.status] || '';
   const S = {
