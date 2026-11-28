@@ -179,7 +179,20 @@ async function load() {
     else bad(e.status === 503 ? '아직 준비 중입니더. 조금 있다 다시 열어 보이소.' : e.message);
   }
 }
+// 6초마다 새 말이 왔는지 확인해서 대화만 바꿔 끼움 (화면 전체는 그대로)
+async function poll() {
+  if (document.hidden || sending || !st?.accepted || !document.getElementById('talk')) return;
+  try {
+    const n = await api(`/api/state?id=${encodeURIComponent(k.p)}&key=${encodeURIComponent(k.k)}`);
+    const a = st.msgs[0], b = n.msgs[0];
+    if (sending || (a?.at === b?.at && a?.text === b?.text)) return;
+    st = { ...st, msgs: n.msgs };
+    document.getElementById('talk').innerHTML = talkHtml();
+    if (b && b.from === 'kid') { toast(`${st.kid}: ${b.text}`); navigator.vibrate?.(200); }
+  } catch {}
+}
 load();
+setInterval(poll, 6000);
 </script>
 </body>
 </html>
