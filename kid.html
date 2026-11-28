@@ -18,7 +18,7 @@
   <main id="app" aria-live="polite"><div class="skel" style="margin-top:40px;width:60%"></div><div class="skel"></div></main>
 </div>
 <script type="module">
-import { api, keys, enablePush, pushOn, pushSupported, isIOS, standalone, registerSW, hm, clock, ago, dayWord, esc, toast, swap, track, fromTag, a2hsHTML, bindA2hs } from '/pilot.js';
+import { api, keys, enablePush, pushOn, pushSupported, isIOS, standalone, registerSW, syncPush, hm, clock, ago, dayWord, esc, toast, swap, track, fromTag, a2hsHTML, bindA2hs } from '/pilot.js';
 import { ICON, moodIcon, MOOD_LABEL } from '/icons.js';
 
 const STORE = 'byeolil-kid';
@@ -202,6 +202,7 @@ async function refresh(force) {
   if (!k) return;
   try {
     st = await api(`/api/state?id=${encodeURIComponent(k.p)}&key=${encodeURIComponent(k.k)}`);
+    syncPush(k.p, k.k);
     if (force) lastSig = '';
     render();
   } catch (e) {

@@ -37,6 +37,14 @@ export async function enablePush(id, key) {
   return true;
 }
 
+// 알림이 이미 허용된 기기면, 화면을 열 때마다 이 링크(아버지/자녀)의 알림 주소를 서버에 다시 저장
+const synced = new Set();
+export async function syncPush(id, key) {
+  if (!pushOn() || !id || !key || synced.has(id + key)) return;
+  synced.add(id + key);
+  try { await enablePush(id, key); } catch { synced.delete(id + key); }
+}
+
 export function hm(min) { const h = Math.floor(min / 60), m = min % 60; return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(m).padStart(2, '0')}`; }
 export function clock(iso) { const d = new Date(new Date(iso).getTime() + 9 * 3600e3); return hm(d.getUTCHours() * 60 + d.getUTCMinutes()); }
 export function ago(iso) {

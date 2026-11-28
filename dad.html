@@ -21,7 +21,7 @@
 <div class="dim" id="dim" style="display:none"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"></div>
 <script type="module">
-import { api, keys, enablePush, pushOn, pushSupported, isIOS, standalone, registerSW, clock, ago, esc, toast, swap, track, a2hsHTML, bindA2hs, inApp } from '/pilot.js';
+import { api, keys, enablePush, pushOn, pushSupported, isIOS, standalone, registerSW, syncPush, clock, ago, esc, toast, swap, track, a2hsHTML, bindA2hs, inApp } from '/pilot.js';
 import { moodIcon, MOOD_LABEL } from '/icons.js';
 
 const STORE = 'byeolil-dad';
@@ -156,6 +156,7 @@ async function load() {
   try {
     st = await api(`/api/state?id=${encodeURIComponent(k.p)}&key=${encodeURIComponent(k.k)}`);
     if (st.role !== 'dad') return bad('이건 가족용 링크입니더.');
+    syncPush(k.p, k.k);
     if (!st.accepted) return consent();
     home();
   } catch (e) {
