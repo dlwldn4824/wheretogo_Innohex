@@ -194,7 +194,7 @@ async function say(raw) {
 async function render() {
   if (!st) return;
   if (!st.accepted) { const sig = 'share' + pushOn(); if (sig !== lastSig) { lastSig = sig; share(); } return; }
-  const sig = JSON.stringify([st.status, st.openedToday, st.moodToday, st.msgs.length, st.quietDays, pushOn(), localStorage.getItem(STORE + ':tel')]);
+  const sig = JSON.stringify([st.status, st.openedToday, st.moodToday, st.msgs[0]?.at, st.msgs[0]?.text, st.quietDays, pushOn(), localStorage.getItem(STORE + ':tel')]);
   if (sig === lastSig) return;
   const first = !lastSig.startsWith('[');
   lastSig = sig;
